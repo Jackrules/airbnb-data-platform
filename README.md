@@ -1,0 +1,133 @@
+# Airbnb Pricing and Guest Review Analytics
+
+ISOM 671 group project: an end-to-end data and analytics platform for Airbnb, built on
+Inside Airbnb data for New York City.
+
+Team: Aibar Imashev, Song Ying, Jack Bradish, Wei Bowen
+
+## Architecture
+
+```
+Inside Airbnb files          Operational stores        Processing          Warehouse              Application
+listings / calendar /  --->  MySQL (listings,     ---> Spark ETL    --->   MySQL star schema ---> Streamlit dashboard
+reviews (.csv.gz)            calendar, location)       (PySpark)           (airbnb_dw)            (AWS)
+                             MongoDB (reviews)              |
+                                                            +----------->  ChromaDB embeddings -> RAG chatbot
+```
+
+## Repository layout
+
+| Folder | Contents | Owner |
+|---|---|---|
+| `scripts/` | data download, small fake sample for smoke tests | Jack |
+| `spark/` | PySpark jobs: raw profiling, ETL into the warehouse | Jack |
+| `sql/warehouse/` | star-schema DDL and the analytical queries | Jack |
+| `sql/operational/` | operational MySQL schema and load scripts | Ying |
+| `nosql/` | MongoDB load scripts for reviews and application data | Ying |
+| `rag/` | embeddings, ChromaDB, retrieval | Bowen |
+| `app/` | Streamlit dashboard and chatbot UI | Aibar |
+| `docs/` | diagrams and exhibits for the report | all |
+| `data/` | raw and processed data (git-ignored, see below) | |
+
+## Data
+
+Source: [Inside Airbnb](https://insideairbnb.com/get-the-data/), New York City, scrape of 14 September 2026.
+
+| File | Grain | Format | Used for |
+|---|---|---|---|
+| `listings.csv.gz` | one row per listing | structured | operational MySQL, warehouse dimensions |
+| `calendar.csv.gz` | one row per listing per date (the >1M-row dataset) | structured | `fact_listing_day` |
+| `reviews.csv.gz` | one row per guest review | unstructured text | MongoDB, RAG embeddings, `fact_review` |
+
+The data files are too large for git. `data/raw/` and `data/processed/` are git-ignored; the
+submission links to them separately.
+
+## Warehouse pipeline: setup and run
+
+Requirements: Python 3.9+, Java 17, MySQL 8 (local, or RDS on AWS).
+
+```bash
+pip install -r requirements.txt
+
+# 1. connection settings (never commit .env)
+cp .env.example .env            # then edit MYSQL_USER / MYSQL_PASSWORD
+
+# 2. download the three Inside Airbnb files into data/raw/
+python scripts/download_data.py
+
+# 3. check row counts and whether the calendar has nightly prices
+python spark/profile_raw.py
+
+# 4. run the ETL: cleans the data, builds the star schema, loads MySQL, checks the result
+python spark/etl_warehouse.py --init-schema
+
+# 5. run the analytical queries
+mysql -u root -p airbnb_dw < sql/warehouse/02_analytics_queries.sql
+```
+
+Useful options for `etl_warehouse.py`:
+
+| Option | Effect |
+|---|---|
+| `--init-schema` | drop and recreate the warehouse tables from `sql/warehouse/01_create_star_schema.sql` first |
+| `--skip-mysql` | write Parquet only; no database needed |
+| `--calendar-days 90` | keep only the first 90 calendar days, for a quick or small load |
+| `--raw-dir`, `--out-dir` | input and output folders; `hdfs://` and `s3://` paths work for EMR |
+
+Smoke test without the full download (fake data, for checking the code runs):
+
+```bash
+python scripts/make_sample_data.py
+python spark/etl_warehouse.py --raw-dir data/sample --out-dir data/processed_sample --init-schema
+```
+
+Windows note: Spark needs `winutils.exe` and `HADOOP_HOME` set to write Parquet locally.
+
+## What the ETL does
+
+1. **Extract**: reads the three raw CSVs as text (listings and reviews contain multi-line quoted text).
+2. **Clean** into `data/processed/staging/` (Parquet): strips `$` and `,` from prices, converts
+   `t`/`f` flags, casts dates and numbers, removes duplicate rows and mis-parsed lines.
+3. **Model** into `data/processed/warehouse/` (Parquet): builds the dimensions with surrogate keys,
+   then the facts and aggregates. Calendar rows and reviews whose listing is not in the listings
+   file are dropped and counted.
+4. **Load** into MySQL in parallel batches, then verifies that row counts match, that the aggregates
+   add up to the fact table, and that every fact row has matching dimension rows.
+
+Price rule: the nightly price is the calendar's price when the scrape has one, otherwise the
+listing's price. `price_source` records which. Prices outside $10 to $5,000 are excluded from averages.
+
+## Star schema (`airbnb_dw`)
+
+| Table | Grain | Key columns |
+|---|---|---|
+| `fact_listing_day` | one listing on one calendar date | `is_available`, `price_usd`, `price_source`, `minimum_nights`, `maximum_nights` |
+| `fact_review` | one guest review | `comment_word_count` |
+| `dim_date` | one calendar day | year, quarter, month, day of week, weekend flags |
+| `dim_property` | one listing | room type, property type, capacity, listed price, review scores |
+| `dim_location` | one neighbourhood | neighbourhood, borough, city |
+| `dim_host` | one host | superhost flag, host since, single vs multi-listing |
+| `agg_listing_summary` | one listing | nights, available nights, average price (built from `fact_listing_day`) |
+| `agg_location_month` | neighbourhood x room type x month x weekend-night flag | night counts and price sums (built from `fact_listing_day`) |
+
+The dashboard should read the two `agg_` tables for charts and use `fact_listing_day` only for
+drill-downs filtered to a neighbourhood or listing. Queries Q1 to Q10 in
+`sql/warehouse/02_analytics_queries.sql` show both patterns.
+
+## Outputs other parts of the project use
+
+| Output | For |
+|---|---|
+| `data/processed/staging/reviews_clean` (Parquet: `review_id`, `listing_id`, `review_date`, `comments`) | MongoDB load and RAG embeddings |
+| `data/processed/staging/listings_clean` (Parquet, typed) | operational MySQL load |
+| MySQL schema `airbnb_dw` | Streamlit dashboard |
+
+## AWS deployment
+
+TODO (Bowen): RDS endpoint setup, where the app runs, how to start Streamlit, environment variables.
+The ETL loads RDS the same way as local MySQL: point `MYSQL_HOST` in `.env` at the RDS endpoint.
+
+## Credentials
+
+No passwords, API keys or endpoints with credentials are stored in this repository. All settings
+come from `.env` (git-ignored) or environment variables; `.env.example` lists the names.

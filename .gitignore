@@ -1,0 +1,20 @@
+# data is too large for git: submit it through the OneDrive/Drive link instead
+data/**
+!data/**/
+!data/**/.gitkeep
+
+# secrets: never commit
+.env
+*.pem
+*.key
+
+# python / spark
+__pycache__/
+*.pyc
+.venv/
+venv/
+spark-warehouse/
+metastore_db/
+derby.log
+.ipynb_checkpoints/
+.DS_Store
