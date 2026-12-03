@@ -78,7 +78,6 @@ NOT done:
 
 - The repo's other folders (`sql/operational/`, `nosql/`, `rag/`, `app/`) are empty
   placeholders owned by teammates. The README's AWS section is a TODO for Bowen.
-- The README still needs the link to the data files (see Rules below).
 - Nothing has been run on AWS or against RDS.
 
 ## Running things on this laptop
@@ -115,10 +114,9 @@ it off: Windows cannot turn it back on without a reinstall.
    with the final exhibit numbers.
 3. Have teammates check the dashed boxes in `docs/pipeline.png`. Their wording came from the
    README, not from what Ying, Bowen and Aibar have built.
-4. Add the data-files link to the README.
-5. When Bowen has RDS ready: point `MYSQL_HOST` in `.env` at the endpoint and load the
+4. When Bowen has RDS ready: point `MYSQL_HOST` in `.env` at the endpoint and load the
    warehouse there. Aibar's dashboard reads the three `agg_` tables.
-6. Slides and the 2-minute demo video (due Mon 2026-12-07, nothing accepted late).
+5. Slides and the 2-minute demo video (due Mon 2026-12-07, nothing accepted late).
 
 ## Facts about the data that shape the design
 
@@ -155,8 +153,9 @@ it off: Windows cannot turn it back on without a reinstall.
 - Never commit `.env`, passwords, keys or AWS credentials. `.env` is git-ignored; keep it so.
 - Do not type or store Jack's MySQL passwords for him; have him enter them. Never print or
   read back the password in `.env`.
-- `data/` contents are git-ignored on purpose (files are too large). The submission links to
-  the data separately; that link still needs adding to the README.
+- `data/` contents are git-ignored on purpose (files are too large). The README's Data
+  section links to the four source files on data.insideairbnb.com (scrape 2026-09-14). Jack
+  chose these over a team-hosted copy; Inside Airbnb only keeps recent scrapes online.
 - `scripts/make_sample_data.py` makes FAKE data for smoke tests only. Never present its output
   as project results.
 - Jack wants commits to carry his name. Do not rewrite history or force-push now that

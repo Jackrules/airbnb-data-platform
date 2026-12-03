@@ -39,8 +39,19 @@ Source: [Inside Airbnb](https://insideairbnb.com/get-the-data/), New York City, 
 | `calendar.csv.gz` | one row per listing per date (the >1M-row dataset) | structured | `fact_listing_day` |
 | `reviews.csv.gz` | one row per guest review | unstructured text | MongoDB, RAG embeddings, `fact_review` |
 
-The data files are too large for git. `data/raw/` and `data/processed/` are git-ignored; the
-submission links to them separately.
+The data files are too large for git (about 155 MB), so `data/raw/` and `data/processed/` are
+git-ignored. Download the files from Inside Airbnb into `data/raw/`, either with
+`python scripts/download_data.py` or directly:
+
+| File | Size | Link |
+|---|---|---|
+| `listings.csv.gz` | 15 MB | <https://data.insideairbnb.com/united-states/ny/new-york-city/2026-09-14/data/listings.csv.gz> |
+| `calendar.csv.gz` | 24 MB | <https://data.insideairbnb.com/united-states/ny/new-york-city/2026-09-14/data/calendar.csv.gz> |
+| `reviews.csv.gz` | 115 MB | <https://data.insideairbnb.com/united-states/ny/new-york-city/2026-09-14/data/reviews.csv.gz> |
+| `neighbourhoods.csv` | 5 KB | <https://data.insideairbnb.com/united-states/ny/new-york-city/2026-09-14/visualisations/neighbourhoods.csv> |
+
+These are the exact files the results in this repository were produced from. Inside Airbnb
+keeps only recent scrapes online, so the links for this scrape date may stop working later.
 
 What this scrape contains (from `python spark/profile_raw.py`):
 
