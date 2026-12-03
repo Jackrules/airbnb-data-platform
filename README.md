@@ -53,6 +53,18 @@ git-ignored. Download the files from Inside Airbnb into `data/raw/`, either with
 These are the exact files the results in this repository were produced from. Inside Airbnb
 keeps only recent scrapes online, so the links for this scrape date may stop working later.
 
+The processed data is in a shared Google Drive folder (view-only link):
+<https://drive.google.com/drive/folders/1bhPSqseX0wkjPEG91naL7qo_nHxBnNg3>
+
+| File | Size | Contents |
+|---|---|---|
+| `airbnb_staging_2026-09-14.zip` | 151 MB | cleaned Parquet from the ETL: `listings_clean` (29,918 rows) and `reviews_clean` (999,099 rows) |
+| `airbnb_dw_2026-09-14.sql` | 59 MB | `mysqldump` of the warehouse `airbnb_dw`: all nine tables, with data for every table except `fact_listing_day` (10.9M rows), which is left empty to keep the file small |
+
+To load the warehouse without running Spark, import the `.sql` file (it creates `airbnb_dw`):
+`mysql -u root -p < airbnb_dw_2026-09-14.sql`, or in MySQL Workbench Server > Data Import >
+Import from Self-Contained File. To fill `fact_listing_day`, run the ETL below.
+
 What this scrape contains (from `python spark/profile_raw.py`):
 
 | File | Rows | Notes |
