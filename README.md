@@ -42,6 +42,14 @@ Source: [Inside Airbnb](https://insideairbnb.com/get-the-data/), New York City, 
 The data files are too large for git. `data/raw/` and `data/processed/` are git-ignored; the
 submission links to them separately.
 
+What this scrape contains (from `python spark/profile_raw.py`):
+
+| File | Rows | Notes |
+|---|---|---|
+| listings | 29,918 | 16,148 hosts, 223 neighbourhoods; 35% of listings have no price |
+| calendar | 10,920,077 | 2026-09-14 to 2027-09-14; availability only, no price column |
+| reviews | 999,099 | 2009-05-25 to 2026-09-14 |
+
 ## Warehouse pipeline: setup and run
 
 Requirements: Python 3.9+, Java 17, MySQL 8 (local, or RDS on AWS).
@@ -91,26 +99,29 @@ Windows note: Spark needs `winutils.exe` and `HADOOP_HOME` set to write Parquet 
 3. **Model** into `data/processed/warehouse/` (Parquet): builds the dimensions with surrogate keys,
    then the facts and aggregates. Calendar rows and reviews whose listing is not in the listings
    file are dropped and counted.
-4. **Load** into MySQL in parallel batches, then verifies that row counts match, that the aggregates
+4. **Load** into MySQL in parallel batches (the 10.9M-row fact table takes about six minutes locally), then verifies that row counts match, that the aggregates
    add up to the fact table, and that every fact row has matching dimension rows.
 
-Price rule: the nightly price is the calendar's price when the scrape has one, otherwise the
-listing's price. `price_source` records which. Prices outside $10 to $5,000 are excluded from averages.
+Price rule: this scrape's calendar file has no price column, so `price_usd` is the listing's
+nightly price repeated on each date (if a scrape's calendar does carry prices, the ETL uses those).
+Prices outside $10 to $5,000 are excluded from price statistics. Prices are heavily right-skewed,
+so the peer benchmark stores quartiles and the queries report medians.
 
 ## Star schema (`airbnb_dw`)
 
 | Table | Grain | Key columns |
 |---|---|---|
-| `fact_listing_day` | one listing on one calendar date | `is_available`, `price_usd`, `price_source`, `minimum_nights`, `maximum_nights` |
+| `fact_listing_day` | one listing on one calendar date | `is_available`, `price_usd`, `minimum_nights`, `maximum_nights` |
 | `fact_review` | one guest review | `comment_word_count` |
 | `dim_date` | one calendar day | year, quarter, month, day of week, weekend flags |
-| `dim_property` | one listing | room type, property type, capacity, listed price, review scores |
+| `dim_property` | one listing | room type, property type, capacity, listed price, review scores, estimated occupancy and revenue |
 | `dim_location` | one neighbourhood | neighbourhood, borough, city |
 | `dim_host` | one host | superhost flag, host since, single vs multi-listing |
-| `agg_listing_summary` | one listing | nights, available nights, average price (built from `fact_listing_day`) |
-| `agg_location_month` | neighbourhood x room type x month x weekend-night flag | night counts and price sums (built from `fact_listing_day`) |
+| `agg_listing_summary` | one listing | nights, available nights, nightly price (built from `fact_listing_day`) |
+| `agg_location_month` | neighbourhood x room type x month x weekend-night flag | listing nights, available nights (built from `fact_listing_day`) |
+| `agg_peer_benchmark` | neighbourhood x room type | price quartiles, listing counts, availability (built from `agg_listing_summary`) |
 
-The dashboard should read the two `agg_` tables for charts and use `fact_listing_day` only for
+The dashboard should read the three `agg_` tables for charts and use `fact_listing_day` only for
 drill-downs filtered to a neighbourhood or listing. Queries Q1 to Q10 in
 `sql/warehouse/02_analytics_queries.sql` show both patterns.
 

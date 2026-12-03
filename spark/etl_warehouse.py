@@ -41,7 +41,7 @@ DDL_FILE = REPO_ROOT / "sql" / "warehouse" / "01_create_star_schema.sql"
 TABLES = [
     "dim_date", "dim_location", "dim_host", "dim_property",
     "fact_listing_day", "fact_review",
-    "agg_listing_summary", "agg_location_month",
+    "agg_listing_summary", "agg_location_month", "agg_peer_benchmark",
 ]
 # Prices outside this range are treated as data errors or placeholder listings.
 PRICE_MIN, PRICE_MAX = 10, 5000
@@ -104,6 +104,9 @@ def clean_listings(raw: DataFrame) -> DataFrame:
         c("minimum_nights").cast("int").alias("minimum_nights"),
         flag(c("instant_bookable")).alias("is_instant_bookable"),
         c("number_of_reviews").cast("int").alias("number_of_reviews"),
+        c("number_of_reviews_ltm").cast("int").alias("number_of_reviews_ltm"),
+        c("estimated_occupancy_l365d").cast("double").cast("int").alias("est_occupied_nights_l365d"),
+        c("estimated_revenue_l365d").cast("double").alias("est_revenue_l365d_usd"),
         c("review_scores_rating").cast("double").alias("review_score_rating"),
         c("review_scores_cleanliness").cast("double").alias("review_score_cleanliness"),
         c("review_scores_location").cast("double").alias("review_score_location"),
@@ -224,7 +227,9 @@ def build_dim_property(listings: DataFrame) -> DataFrame:
             F.round("latitude", 6).alias("latitude"),
             F.round("longitude", 6).alias("longitude"),
             F.round("listed_price_usd", 2).alias("listed_price_usd"),
-            "number_of_reviews",
+            "number_of_reviews", "number_of_reviews_ltm",
+            "est_occupied_nights_l365d",
+            F.round("est_revenue_l365d_usd", 2).alias("est_revenue_l365d_usd"),
             F.round("review_score_rating", 2).alias("review_score_rating"),
             F.round("review_score_cleanliness", 2).alias("review_score_cleanliness"),
             F.round("review_score_location", 2).alias("review_score_location"),
@@ -250,8 +255,9 @@ def build_listing_keys(listings, dim_property, dim_location, dim_host) -> DataFr
 def build_fact_listing_day(calendar: DataFrame, keys: DataFrame) -> DataFrame:
     """
     Grain: one listing on one calendar date.
-    price_usd is the calendar's nightly price when the scrape has one, otherwise the
-    listing's price; price_source records which, so analyses can tell them apart.
+    price_usd: the 2026-09 NYC calendar file has no price column, so this is the listing's
+    nightly price repeated on each date. If a scrape's calendar does carry a nightly price,
+    that price is used instead.
     """
     joined = calendar.join(F.broadcast(keys), "listing_id", "inner")  # drops calendar rows with no listing
     return joined.select(
@@ -259,9 +265,6 @@ def build_fact_listing_day(calendar: DataFrame, keys: DataFrame) -> DataFrame:
         "property_key", "location_key", "host_key",
         "is_available",
         F.round(F.coalesce("calendar_price_usd", "listed_price_usd"), 2).alias("price_usd"),
-        F.when(F.col("calendar_price_usd").isNotNull(), "calendar")
-        .when(F.col("listed_price_usd").isNotNull(), "listing")
-        .otherwise(F.lit(None)).alias("price_source"),
         "minimum_nights", "maximum_nights",
     )
 
@@ -286,19 +289,17 @@ def _valid_price():
 
 
 def build_agg_listing_summary(fact: DataFrame) -> DataFrame:
-    """Grain: one listing."""
+    """Grain: one listing. Rolls the calendar up to nights, available nights and nightly price."""
     return fact.groupBy("property_key", "location_key", "host_key").agg(
         F.count("*").cast("int").alias("calendar_nights"),
         F.sum("is_available").cast("int").alias("available_nights"),
-        F.sum(_valid_price().cast("int")).cast("int").alias("priced_nights"),
         F.round(F.avg(F.when(_valid_price(), F.col("price_usd"))), 2).alias("avg_price_usd"),
         F.min("minimum_nights").alias("min_minimum_nights"),
-    ).fillna({"priced_nights": 0})
+    )
 
 
 def build_agg_location_month(fact: DataFrame, dim_date: DataFrame, dim_property: DataFrame) -> DataFrame:
-    """Grain: neighbourhood x room type x month x weekend-night flag."""
-    from_calendar = _valid_price() & (F.col("price_source") == "calendar")
+    """Grain: neighbourhood x room type x month x weekend-night flag. Availability over time."""
     joined = (
         fact.join(F.broadcast(dim_date.select("date_key", "month_label", "is_weekend_night")), "date_key")
         .join(F.broadcast(dim_property.select("property_key", F.coalesce("room_type", F.lit("Unknown")).alias("room_type"))),
@@ -307,10 +308,30 @@ def build_agg_location_month(fact: DataFrame, dim_date: DataFrame, dim_property:
     return joined.groupBy("month_label", "location_key", "room_type", "is_weekend_night").agg(
         F.count("*").cast("int").alias("listing_nights"),
         F.sum("is_available").cast("int").alias("available_nights"),
-        F.coalesce(F.sum(_valid_price().cast("int")), F.lit(0)).cast("int").alias("priced_nights"),
-        F.round(F.coalesce(F.sum(F.when(_valid_price(), F.col("price_usd"))), F.lit(0.0)), 2).alias("price_sum_usd"),
-        F.coalesce(F.sum(from_calendar.cast("int")), F.lit(0)).cast("int").alias("calendar_priced_nights"),
-        F.round(F.coalesce(F.sum(F.when(from_calendar, F.col("price_usd"))), F.lit(0.0)), 2).alias("calendar_price_sum_usd"),
+    )
+
+
+def build_agg_peer_benchmark(listing_summary: DataFrame, dim_property: DataFrame) -> DataFrame:
+    """
+    Grain: neighbourhood x room type, the peer group a host compares against.
+    Medians and quartiles are used because nightly prices are heavily right-skewed
+    (a few very expensive listings pull the average far above the typical price).
+    """
+    joined = listing_summary.join(
+        dim_property.select("property_key", F.coalesce("room_type", F.lit("Unknown")).alias("room_type"),
+                            "review_score_rating"),
+        "property_key",
+    )
+    return joined.groupBy("location_key", "room_type").agg(
+        F.count("*").cast("int").alias("listings"),
+        F.count("avg_price_usd").cast("int").alias("priced_listings"),
+        F.round(F.expr("percentile(avg_price_usd, 0.25)"), 2).alias("price_p25_usd"),
+        F.round(F.expr("percentile(avg_price_usd, 0.50)"), 2).alias("price_median_usd"),
+        F.round(F.expr("percentile(avg_price_usd, 0.75)"), 2).alias("price_p75_usd"),
+        F.round(F.avg("avg_price_usd"), 2).alias("price_avg_usd"),
+        F.round(F.avg("review_score_rating"), 2).alias("avg_review_score"),
+        F.sum("calendar_nights").cast("int").alias("calendar_nights"),
+        F.sum("available_nights").cast("int").alias("available_nights"),
     )
 
 
@@ -480,6 +501,9 @@ def main() -> int:
         f"{warehouse}/agg_listing_summary")
     build_agg_location_month(fact_written, dims["dim_date"], dims["dim_property"]).coalesce(1).write.mode(
         "overwrite").parquet(f"{warehouse}/agg_location_month")
+    build_agg_peer_benchmark(
+        spark.read.parquet(f"{warehouse}/agg_listing_summary"), dims["dim_property"]
+    ).coalesce(1).write.mode("overwrite").parquet(f"{warehouse}/agg_peer_benchmark")
 
     tables = {name: spark.read.parquet(f"{warehouse}/{name}") for name in TABLES}
     counts = {name: df.count() for name, df in tables.items()}
@@ -492,10 +516,8 @@ def main() -> int:
           f"{n_calendar - counts['fact_listing_day']:,}")
     print("      reviews dropped (listing not in listings file):       "
           f"{n_reviews - counts['fact_review']:,}")
-    print("      fact_listing_day by price source:")
-    for row in fact.groupBy("price_source").count().orderBy(F.desc("count")).collect():
-        label = row["price_source"] or "no price"
-        print(f"        {label:<10}{row['count']:>12,}  ({row['count'] / counts['fact_listing_day']:.1%})")
+    priced = fact.filter(F.col("price_usd").isNotNull()).count()
+    print(f"      fact rows with a nightly price: {priced:,} ({priced / counts['fact_listing_day']:.1%})")
     agg_nights = tables["agg_location_month"].agg(F.sum("listing_nights")).first()[0] or 0
     lst_nights = tables["agg_listing_summary"].agg(F.sum("calendar_nights")).first()[0] or 0
     if not (agg_nights == lst_nights == counts["fact_listing_day"]):
