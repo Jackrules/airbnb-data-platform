@@ -1,7 +1,7 @@
 # Project context for Claude Code
 
-Handoff written 2026-12-02 (evening, US Eastern) from a Claude chat session that could not
-type into a terminal or reach the local MySQL. Read this before doing anything.
+Last updated 2026-12-02 (late evening, US Eastern), after the first Claude Code session on
+Jack's Windows laptop. Read this before doing anything.
 
 ## What this is
 
@@ -47,55 +47,78 @@ integration 15%, writing 10%, exhibits 10%.
 
 ## Current state
 
-Built (Jack's part) and in this repo:
+Built (Jack's part), all merged to `main`:
 
 - `scripts/download_data.py`: downloads the three Inside Airbnb NYC files (scrape 2026-09-14)
 - `spark/profile_raw.py`: row counts and data checks on the raw files
 - `spark/etl_warehouse.py`: raw CSVs -> cleaned Parquet staging -> star schema -> MySQL load,
   with row-count, aggregate-reconciliation and referential-integrity checks at the end
 - `sql/warehouse/01_create_star_schema.sql`: 4 dimensions, 2 facts, 3 aggregate tables
-- `sql/warehouse/02_analytics_queries.sql`: 10 queries (Q1 to Q10)
+- `sql/warehouse/02_analytics_queries.sql`: 10 queries (Q1 to Q10). Q9 sorts by
+  `pct_vs_peer_median, p.listing_id` so tied rows come back in a fixed order.
 - `docs/query_results_2026-09-14.md`: real output of all 10 queries
-- `README.md`: setup, run steps, schema, team ownership
+- `docs/star_schema.svg/.png` and `docs/pipeline.svg/.png`: the two report exhibits, generated
+  by `docs/make_diagrams.py` (plain Python, no packages; PNGs rendered with headless Chrome,
+  command in the script's header)
+- `docs/report_warehouse_section.md`: draft report text for "Data Warehouse, ETL, and
+  Insights" (about 465 words), with a table mapping each figure to its source query
+- `README.md`: setup, run steps, schema, team ownership, plus "Running on Windows" and
+  "MySQL user for the load" sections
 
-Verified in the chat session's own Linux workspace (PySpark 4.3, Java 21, MySQL 8.0):
+Verified on Jack's Windows 11 laptop on 2026-12-02 (PySpark 4.3.0, Java 17, MySQL 8.4):
 
-- Full run on the real data: 29,918 listings, 10,920,077 calendar rows, 999,099 reviews.
-  Nothing dropped, all MySQL row counts matched, no orphan fact rows. About 8 minutes total,
-  6 of them loading `fact_listing_day`.
-- All 10 queries run. Totals reconcile with the raw files.
+- Full ETL run on the real data in 345 seconds: 29,918 listings, 10,920,077 calendar rows,
+  999,099 reviews. Nothing dropped, all MySQL row counts matched, no orphan fact rows.
+  Loading `fact_listing_day` took 146 seconds.
+- The local warehouse `airbnb_dw` is loaded. All 10 queries run in about 22 seconds in total
+  and match `docs/query_results_2026-09-14.md` (Q10's doc shows 14 of its 60 rows).
+- The same run and results were verified earlier on Linux (PySpark 4.3, Java 21, MySQL 8.0).
 
-NOT verified:
+NOT done:
 
-- Nothing has been run on Jack's Windows laptop yet. His local MySQL warehouse is empty.
 - The repo's other folders (`sql/operational/`, `nosql/`, `rag/`, `app/`) are empty
   placeholders owned by teammates. The README's AWS section is a TODO for Bowen.
+- The README still needs the link to the data files (see Rules below).
+- Nothing has been run on AWS or against RDS.
 
-Git: remote is `https://github.com/Jackrules/airbnb-data-platform` (private). As of this
-handoff, `README.md`, `spark/etl_warehouse.py`, both `sql/warehouse/*.sql` files,
-`docs/query_results_2026-09-14.md` and this file were written into the working tree and may
-be uncommitted. Check `git status` first.
+## Running things on this laptop
+
+Smart App Control is on in enforce mode and blocks unsigned executables. Never suggest turning
+it off: Windows cannot turn it back on without a reinstall.
+
+- Python: conda env `airbnb` (`%USERPROFILE%\anaconda3\envs\airbnb`, Python 3.12, PySpark,
+  pymysql). The default `python` on PATH is the Microsoft Store Python 3.14: do not use it.
+- Java: Microsoft OpenJDK 17 at `C:\Program Files\Microsoft\jdk-17.0.21.103-hotspot`
+  (installed with winget; signed, so Smart App Control allows it). The conda-forge `openjdk`
+  package is blocked.
+- Hadoop helpers: `winutils.exe` and `hadoop.dll` (3.3.6) in `C:\hadoop\bin`.
+- Nothing is set permanently. Each run sets `JAVA_HOME`, `HADOOP_HOME`, `PATH`,
+  `PYSPARK_PYTHON` and `PYSPARK_DRIVER_PYTHON` first; the exact PowerShell block is in the
+  README under "Running on Windows".
+- MySQL: local service `MySQL84`, port 3306. `.env` uses the user `airbnb_etl@localhost`, which
+  has rights on `airbnb_dw.*` only. Its password was generated at random and exists only in
+  `.env`.
+- Jack does not know the local MySQL root password. MySQL Workbench's "Local instance MySQL84"
+  connection has it saved, so anything that needs root goes through Workbench.
+- The GitHub CLI (`gh`) is not installed. Pull requests have been opened and merged through
+  Jack's Chrome (Claude in Chrome), where he is signed in to GitHub.
 
 ## Next steps, in order
 
-1. `git status` and `git diff`: show Jack what is uncommitted, then let him commit and push.
-2. Get the warehouse loaded into Jack's local MySQL (he has MySQL and MySQL Workbench from class):
-   - confirm the MySQL service is running
-   - `copy .env.example .env`, then have Jack type his MySQL password into `.env` himself
-   - `pip install -r requirements.txt`
-   - `python spark/etl_warehouse.py --init-schema`
-   - confirm `SELECT COUNT(*) FROM airbnb_dw.fact_listing_day;` returns 10,920,077
-3. If the Spark run fails on Windows, the usual causes are: Java missing or the wrong version,
-   `winutils.exe` / `HADOOP_HOME` not set (Spark needs it to write Parquet locally), or
-   `PYSPARK_PYTHON` pointing at a different Python than the one with the packages. Jack has
-   Anaconda installed and has run PySpark in VS Code for a class lab.
-4. Decide with Jack whether the ETL should read listings from Ying's operational MySQL once it
-   exists. The proposal's diagram shows MySQL/MongoDB feeding Spark; the ETL currently reads
-   the raw files directly. Defensible as a raw landing zone feeding both, but the professor may
-   expect the warehouse to be fed from the operational databases.
-5. Report exhibits for Jack's sections: star-schema diagram and pipeline diagram into `docs/`.
-6. Report text for "Data Warehouse, ETL/ELT, and Insights" (about 1.5 pages), using
-   `docs/query_results_2026-09-14.md`.
+1. Decide with Jack and the team whether the ETL should read listings from Ying's operational
+   MySQL once it exists. The proposal's diagram shows MySQL/MongoDB feeding Spark; the ETL
+   reads the raw files directly, and `docs/pipeline.png` draws it that way. Defensible as a raw
+   landing zone feeding both, but the professor may expect the warehouse to be fed from the
+   operational databases. If this changes, the pipeline diagram and report text change too.
+2. Put the report text and the two exhibits into the group report (due Fri 2026-12-04,
+   11:59pm). Replace the bracketed exhibit placeholders in `docs/report_warehouse_section.md`
+   with the final exhibit numbers.
+3. Have teammates check the dashed boxes in `docs/pipeline.png`. Their wording came from the
+   README, not from what Ying, Bowen and Aibar have built.
+4. Add the data-files link to the README.
+5. When Bowen has RDS ready: point `MYSQL_HOST` in `.env` at the endpoint and load the
+   warehouse there. Aibar's dashboard reads the three `agg_` tables.
+6. Slides and the 2-minute demo video (due Mon 2026-12-07, nothing accepted late).
 
 ## Facts about the data that shape the design
 
@@ -121,16 +144,23 @@ be uncommitted. Check `git status` first.
 - Superhosts: about $40,900 estimated revenue per listing vs $13,300 for other hosts;
   76% had bookings in the last year vs 25%.
 - Share of nights open for booking rises from 27% (rest of Sept 2026) to about 60% (Jan 2027).
-- Friday and Saturday availability is within 2 points of weeknights in every month.
+- Friday and Saturday availability is within about 2 points of weeknights in every month
+  (largest gap 2.2 points, October 2026).
+- 575 listings are rated 4.8+ with 20+ reviews yet priced below their peer group's 25th
+  percentile, on average 39% under the peer median (Q9's conditions without its `LIMIT 25`;
+  not in the saved query results).
 
 ## Rules for working in this repo
 
 - Never commit `.env`, passwords, keys or AWS credentials. `.env` is git-ignored; keep it so.
-- Do not type or store Jack's MySQL password for him; have him enter it.
+- Do not type or store Jack's MySQL passwords for him; have him enter them. Never print or
+  read back the password in `.env`.
 - `data/` contents are git-ignored on purpose (files are too large). The submission links to
   the data separately; that link still needs adding to the README.
 - `scripts/make_sample_data.py` makes FAKE data for smoke tests only. Never present its output
   as project results.
 - Jack wants commits to carry his name. Do not rewrite history or force-push now that
   teammates may have cloned.
+- Workflow so far: one short-lived branch per change, a pull request into `main`, merge, then
+  delete the branch locally and on GitHub. Ask before each push, merge and delete.
 - Jack prefers terse, direct, dense answers. Skip long explanations unless he asks.
