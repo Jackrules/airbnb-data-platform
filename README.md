@@ -52,7 +52,8 @@ What this scrape contains (from `python spark/profile_raw.py`):
 
 ## Warehouse pipeline: setup and run
 
-Requirements: Python 3.9+, Java 17, MySQL 8 (local, or RDS on AWS).
+Requirements: Python 3.9+, Java 17, MySQL 8 (local, or RDS on AWS). On Windows, see
+"Running on Windows" below first.
 
 ```bash
 pip install -r requirements.txt
@@ -70,7 +71,7 @@ python spark/profile_raw.py
 python spark/etl_warehouse.py --init-schema
 
 # 5. run the analytical queries
-mysql -u root -p airbnb_dw < sql/warehouse/02_analytics_queries.sql
+mysql -u airbnb_etl -p airbnb_dw < sql/warehouse/02_analytics_queries.sql
 ```
 
 Useful options for `etl_warehouse.py`:
@@ -89,7 +90,57 @@ python scripts/make_sample_data.py
 python spark/etl_warehouse.py --raw-dir data/sample --out-dir data/processed_sample --init-schema
 ```
 
-Windows note: Spark needs `winutils.exe` and `HADOOP_HOME` set to write Parquet locally.
+### MySQL user for the load
+
+The ETL does not need the MySQL root account. Create a user that can only touch the warehouse
+(run once as root, for example in MySQL Workbench), then put its name and password in `.env`:
+
+```sql
+CREATE USER 'airbnb_etl'@'localhost' IDENTIFIED BY '<choose a password>';
+GRANT ALL PRIVILEGES ON airbnb_dw.* TO 'airbnb_etl'@'localhost';
+```
+
+That grant is enough for `--init-schema`, which creates the `airbnb_dw` database itself.
+
+### Running on Windows
+
+Tested on Windows 11 with PySpark 4.3, Java 17 and MySQL 8.4: the full load takes about six
+minutes. Spark needs three things that a default Windows setup does not have.
+
+1. **A supported Python.** Use Python 3.12 or older in its own environment, not the newest
+   release:
+
+   ```powershell
+   conda create -n airbnb -c conda-forge python=3.12 pyspark pymysql
+   ```
+
+2. **A signed Java 17.** Install the Microsoft Build of OpenJDK. On Windows 11 with Smart App
+   Control turned on, unsigned builds of `java.exe` (including the conda-forge `openjdk`
+   package) are blocked and Spark hangs at startup.
+
+   ```powershell
+   winget install --id Microsoft.OpenJDK.17 -e
+   ```
+
+3. **`winutils.exe` and `hadoop.dll`.** Spark needs them to write Parquet to a local Windows
+   disk. Download both for Hadoop 3.3.x from <https://github.com/cdarlint/winutils> into
+   `C:\hadoop\bin`.
+
+Then set the environment for the session and run the ETL (adjust the two paths to your
+installed JDK version and conda location):
+
+```powershell
+$jdk = "C:\Program Files\Microsoft\jdk-17.0.21.103-hotspot"
+$py  = "$env:USERPROFILE\anaconda3\envs\airbnb\python.exe"
+$env:JAVA_HOME = $jdk
+$env:HADOOP_HOME = "C:\hadoop"
+$env:PATH = "$jdk\bin;C:\hadoop\bin;$env:PATH"
+$env:PYSPARK_PYTHON = $py
+$env:PYSPARK_DRIVER_PYTHON = $py
+& $py spark/etl_warehouse.py --init-schema
+```
+
+In PowerShell, step 1 of the setup above is `Copy-Item .env.example .env`.
 
 ## What the ETL does
 
