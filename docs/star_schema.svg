@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1318" viewBox="0 0 1200 1318">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444444"/></marker></defs>
+<rect width="1200" height="1318" fill="white"/>
+<text x="30" y="40" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" fill="#1a1a1a" text-anchor="start">Star schema of the airbnb_dw warehouse (MySQL)</text>
+<text x="30" y="64" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#555555" text-anchor="start">Two fact tables share four dimensions. New York City, Inside Airbnb scrape of 14 September 2026.</text>
+<rect x="410" y="90" width="380" height="186" fill="white" stroke="#2e6f5e" stroke-width="1.5"/>
+<rect x="410" y="90" width="380" height="46" fill="#2e6f5e"/>
+<text x="420" y="110" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="white" text-anchor="start">dim_date</text>
+<text x="420" y="128" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="white" text-anchor="start">6,687 rows · one calendar day</text>
+<text x="420" y="153" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#2e6f5e" text-anchor="start">PK</text>
+<text x="460" y="153" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">date_key</text>
+<text x="460" y="175" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">full_date</text>
+<text x="460" y="197" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">year_num, quarter_num, month_num</text>
+<text x="460" y="219" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">month_name, month_label</text>
+<text x="460" y="241" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">day_of_month, day_of_week, day_name</text>
+<text x="460" y="263" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">is_weekend, is_weekend_night</text>
+<rect x="410" y="300" width="380" height="318" fill="white" stroke="#2e6f5e" stroke-width="1.5"/>
+<rect x="410" y="300" width="380" height="46" fill="#2e6f5e"/>
+<text x="420" y="320" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="white" text-anchor="start">dim_property</text>
+<text x="420" y="338" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="white" text-anchor="start">29,918 rows · one listing</text>
+<text x="420" y="363" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#2e6f5e" text-anchor="start">PK</text>
+<text x="460" y="363" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">property_key</text>
+<text x="460" y="385" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">listing_id (Airbnb id)</text>
+<text x="460" y="407" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">listing_name</text>
+<text x="460" y="429" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">property_type, room_type</text>
+<text x="460" y="451" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">accommodates, bedrooms, beds, bathrooms</text>
+<text x="460" y="473" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">is_instant_bookable, latitude, longitude</text>
+<text x="460" y="495" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">listed_price_usd</text>
+<text x="460" y="517" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">number_of_reviews, number_of_reviews_ltm</text>
+<text x="460" y="539" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">est_occupied_nights_l365d</text>
+<text x="460" y="561" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">est_revenue_l365d_usd</text>
+<text x="460" y="583" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">review_score_rating, review_score_value</text>
+<text x="460" y="605" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">review_score_cleanliness, review_score_location</text>
+<rect x="410" y="642" width="380" height="98" fill="white" stroke="#2e6f5e" stroke-width="1.5"/>
+<rect x="410" y="642" width="380" height="46" fill="#2e6f5e"/>
+<text x="420" y="662" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="white" text-anchor="start">dim_location</text>
+<text x="420" y="680" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="white" text-anchor="start">223 rows · one neighbourhood</text>
+<text x="420" y="705" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#2e6f5e" text-anchor="start">PK</text>
+<text x="460" y="705" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">location_key</text>
+<text x="460" y="727" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">neighbourhood, borough, city</text>
+<rect x="410" y="764" width="380" height="186" fill="white" stroke="#2e6f5e" stroke-width="1.5"/>
+<rect x="410" y="764" width="380" height="46" fill="#2e6f5e"/>
+<text x="420" y="784" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="white" text-anchor="start">dim_host</text>
+<text x="420" y="802" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="white" text-anchor="start">16,148 rows · one host</text>
+<text x="420" y="827" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#2e6f5e" text-anchor="start">PK</text>
+<text x="460" y="827" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">host_key</text>
+<text x="460" y="849" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">host_id (Airbnb id)</text>
+<text x="460" y="871" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">host_name, host_since</text>
+<text x="460" y="893" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">is_superhost, is_identity_verified</text>
+<text x="460" y="915" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">response_time</text>
+<text x="460" y="937" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">listings_in_city, host_type</text>
+<rect x="30" y="405" width="290" height="230" fill="white" stroke="#1f4e79" stroke-width="1.5"/>
+<rect x="30" y="405" width="290" height="46" fill="#1f4e79"/>
+<text x="40" y="425" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="white" text-anchor="start">fact_listing_day</text>
+<text x="40" y="443" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="white" text-anchor="start">10,920,077 rows · one listing on one date</text>
+<text x="40" y="468" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#1f4e79" text-anchor="start">PK FK</text>
+<text x="80" y="468" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">date_key</text>
+<text x="40" y="490" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#1f4e79" text-anchor="start">PK FK</text>
+<text x="80" y="490" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">property_key</text>
+<text x="40" y="512" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#1f4e79" text-anchor="start">FK</text>
+<text x="80" y="512" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">location_key</text>
+<text x="40" y="534" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#1f4e79" text-anchor="start">FK</text>
+<text x="80" y="534" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">host_key</text>
+<text x="80" y="556" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">is_available</text>
+<text x="80" y="578" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">price_usd</text>
+<text x="80" y="600" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">minimum_nights</text>
+<text x="80" y="622" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">maximum_nights</text>
+<rect x="880" y="416" width="290" height="208" fill="white" stroke="#1f4e79" stroke-width="1.5"/>
+<rect x="880" y="416" width="290" height="46" fill="#1f4e79"/>
+<text x="890" y="436" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="white" text-anchor="start">fact_review</text>
+<text x="890" y="454" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="white" text-anchor="start">999,099 rows · one guest review</text>
+<text x="890" y="479" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#1f4e79" text-anchor="start">PK</text>
+<text x="930" y="479" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">review_id</text>
+<text x="890" y="501" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#1f4e79" text-anchor="start">FK</text>
+<text x="930" y="501" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">date_key</text>
+<text x="890" y="523" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#1f4e79" text-anchor="start">FK</text>
+<text x="930" y="523" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">property_key</text>
+<text x="890" y="545" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#1f4e79" text-anchor="start">FK</text>
+<text x="930" y="545" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">location_key</text>
+<text x="890" y="567" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#1f4e79" text-anchor="start">FK</text>
+<text x="930" y="567" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">host_key</text>
+<text x="930" y="589" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">reviewer_id</text>
+<text x="930" y="611" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">comment_word_count</text>
+<line x1="320" y1="464" x2="410" y2="113" stroke="#444444" stroke-width="1.3"/>
+<line x1="880" y1="497" x2="790" y2="113" stroke="#444444" stroke-width="1.3"/>
+<line x1="320" y1="486" x2="410" y2="323" stroke="#444444" stroke-width="1.3"/>
+<line x1="880" y1="519" x2="790" y2="323" stroke="#444444" stroke-width="1.3"/>
+<line x1="320" y1="508" x2="410" y2="665" stroke="#444444" stroke-width="1.3"/>
+<line x1="880" y1="541" x2="790" y2="665" stroke="#444444" stroke-width="1.3"/>
+<line x1="320" y1="530" x2="410" y2="787" stroke="#444444" stroke-width="1.3"/>
+<line x1="880" y1="563" x2="790" y2="787" stroke="#444444" stroke-width="1.3"/>
+<rect x="15" y="1000" width="1170" height="248" fill="#f6f3ec" stroke="#7a5200" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="30" y="1026" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#7a5200" text-anchor="start">Aggregate tables: pre-computed by the Spark ETL, read by the dashboard charts</text>
+<rect x="30" y="1044" width="360" height="186" fill="white" stroke="#7a5200" stroke-width="1.5"/>
+<rect x="30" y="1044" width="360" height="46" fill="#7a5200"/>
+<text x="40" y="1064" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="white" text-anchor="start">agg_location_month</text>
+<text x="40" y="1082" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="white" text-anchor="start">13,364 rows · from fact_listing_day</text>
+<text x="40" y="1107" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#7a5200" text-anchor="start">PK</text>
+<text x="80" y="1107" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">month_label</text>
+<text x="40" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#7a5200" text-anchor="start">PK FK</text>
+<text x="80" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">location_key</text>
+<text x="40" y="1151" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#7a5200" text-anchor="start">PK</text>
+<text x="80" y="1151" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">room_type</text>
+<text x="40" y="1173" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#7a5200" text-anchor="start">PK</text>
+<text x="80" y="1173" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">is_weekend_night</text>
+<text x="80" y="1195" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">listing_nights</text>
+<text x="80" y="1217" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">available_nights</text>
+<rect x="420" y="1044" width="360" height="186" fill="white" stroke="#7a5200" stroke-width="1.5"/>
+<rect x="420" y="1044" width="360" height="46" fill="#7a5200"/>
+<text x="430" y="1064" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="white" text-anchor="start">agg_listing_summary</text>
+<text x="430" y="1082" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="white" text-anchor="start">29,918 rows · from fact_listing_day</text>
+<text x="430" y="1107" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#7a5200" text-anchor="start">PK FK</text>
+<text x="470" y="1107" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">property_key</text>
+<text x="430" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#7a5200" text-anchor="start">FK</text>
+<text x="470" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">location_key</text>
+<text x="430" y="1151" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#7a5200" text-anchor="start">FK</text>
+<text x="470" y="1151" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">host_key</text>
+<text x="470" y="1173" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">calendar_nights, available_nights</text>
+<text x="470" y="1195" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">avg_price_usd</text>
+<text x="470" y="1217" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">min_minimum_nights</text>
+<rect x="810" y="1044" width="360" height="186" fill="white" stroke="#7a5200" stroke-width="1.5"/>
+<rect x="810" y="1044" width="360" height="46" fill="#7a5200"/>
+<text x="820" y="1064" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="white" text-anchor="start">agg_peer_benchmark</text>
+<text x="820" y="1082" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="white" text-anchor="start">514 rows · from agg_listing_summary</text>
+<text x="820" y="1107" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#7a5200" text-anchor="start">PK FK</text>
+<text x="860" y="1107" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">location_key</text>
+<text x="820" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#7a5200" text-anchor="start">PK</text>
+<text x="860" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">room_type</text>
+<text x="860" y="1151" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">listings, priced_listings</text>
+<text x="860" y="1173" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">price_p25_usd, price_median_usd, price_p75_usd</text>
+<text x="860" y="1195" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">price_avg_usd, avg_review_score</text>
+<text x="860" y="1217" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">calendar_nights, available_nights</text>
+<line x1="175" y1="635" x2="175" y2="998" stroke="#444444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="185" y="817" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">aggregated into</text>
+<line x1="780" y1="1067" x2="810" y2="1067" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="30" y="1278" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">PK = primary key  ·  FK = foreign key  ·  Each line is a foreign key: many fact rows point to one dimension row  ·  Related columns share a line; every column is listed.</text>
+<text x="30" y="1298" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">price_usd repeats the listing&#x27;s nightly price on each date (the calendar file has no price column); it is blank for 35% of listings.</text>
+</svg>
