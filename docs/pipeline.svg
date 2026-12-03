@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="730" viewBox="0 0 1500 730">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444444"/></marker></defs>
+<rect width="1500" height="730" fill="white"/>
+<text x="30" y="40" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" fill="#1a1a1a" text-anchor="start">Warehouse pipeline: Inside Airbnb files to the MySQL star schema</text>
+<text x="30" y="64" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#555555" text-anchor="start">Full run on the New York City scrape of 14 September 2026: about 6 minutes on a laptop (PySpark 4.3, MySQL 8.4).</text>
+<text x="30" y="104" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555555" text-anchor="start">Raw files (.csv.gz)</text>
+<rect x="30" y="120" width="250" height="90" rx="6" fill="white" stroke="#555555" stroke-width="1.5"/>
+<text x="42" y="144" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555555" text-anchor="start">listings</text>
+<text x="42" y="166" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">29,918 listings</text>
+<text x="42" y="184" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">structured</text>
+<line x1="280" y1="165" x2="338" y2="165" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="30" y="230" width="250" height="90" rx="6" fill="white" stroke="#555555" stroke-width="1.5"/>
+<text x="42" y="254" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555555" text-anchor="start">calendar</text>
+<text x="42" y="276" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">10,920,077 listing-nights</text>
+<text x="42" y="294" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">structured, the &gt;1M-row file</text>
+<line x1="280" y1="275" x2="338" y2="275" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="30" y="340" width="250" height="90" rx="6" fill="white" stroke="#555555" stroke-width="1.5"/>
+<text x="42" y="364" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555555" text-anchor="start">reviews</text>
+<text x="42" y="386" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">999,099 guest reviews</text>
+<text x="42" y="404" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">free text</text>
+<line x1="280" y1="385" x2="338" y2="385" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="340" y="90" width="760" height="380" rx="8" fill="#eef3f8" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="356" y="116" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#1f4e79" text-anchor="start">Spark ETL (PySpark): spark/etl_warehouse.py</text>
+<rect x="356" y="136" width="173" height="170" rx="6" fill="white" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="368" y="160" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f4e79" text-anchor="start">1. Extract</text>
+<text x="368" y="182" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">Read the three CSVs</text>
+<text x="368" y="200" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">as text, including</text>
+<text x="368" y="218" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">multi-line quoted</text>
+<text x="368" y="236" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">fields</text>
+<rect x="541" y="136" width="173" height="170" rx="6" fill="white" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="553" y="160" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f4e79" text-anchor="start">2. Clean</text>
+<text x="553" y="182" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">Strip $ and commas</text>
+<text x="553" y="200" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">from prices; t/f to 1/0;</text>
+<text x="553" y="218" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">cast dates and numbers;</text>
+<text x="553" y="236" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">drop duplicate and</text>
+<text x="553" y="254" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">mis-parsed rows</text>
+<line x1="529" y1="221" x2="540" y2="221" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="726" y="136" width="173" height="170" rx="6" fill="white" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="738" y="160" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f4e79" text-anchor="start">3. Model</text>
+<text x="738" y="182" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">Surrogate keys for</text>
+<text x="738" y="200" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">4 dimensions; build</text>
+<text x="738" y="218" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">2 fact tables and</text>
+<text x="738" y="236" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">3 aggregate tables</text>
+<line x1="714" y1="221" x2="725" y2="221" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="911" y="136" width="173" height="170" rx="6" fill="white" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="923" y="160" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f4e79" text-anchor="start">4. Load and verify</text>
+<text x="923" y="182" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">Parallel batch inserts;</text>
+<text x="923" y="200" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">row counts match;</text>
+<text x="923" y="218" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">aggregates add up to</text>
+<text x="923" y="236" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">the fact table; 0 fact</text>
+<text x="923" y="254" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">rows without a</text>
+<text x="923" y="272" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">dimension row</text>
+<line x1="899" y1="221" x2="910" y2="221" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="541" y="350" width="173" height="100" rx="6" fill="white" stroke="#2e6f5e" stroke-width="1.5"/>
+<text x="553" y="374" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#2e6f5e" text-anchor="start">staging/ (Parquet)</text>
+<text x="553" y="396" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">listings_clean</text>
+<text x="553" y="414" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">calendar_clean</text>
+<text x="553" y="432" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">reviews_clean</text>
+<rect x="726" y="350" width="173" height="100" rx="6" fill="white" stroke="#2e6f5e" stroke-width="1.5"/>
+<text x="738" y="374" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#2e6f5e" text-anchor="start">warehouse/ (Parquet)</text>
+<text x="738" y="396" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">4 dimensions, 2 facts,</text>
+<text x="738" y="414" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">3 aggregates</text>
+<line x1="627" y1="306" x2="627" y2="349" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="812" y1="306" x2="812" y2="349" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="1160" y="90" width="310" height="380" rx="6" fill="white" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="1172" y="114" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f4e79" text-anchor="start">MySQL warehouse: airbnb_dw</text>
+<text x="1172" y="142" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#555555" text-anchor="start">Dimensions</text>
+<text x="1172" y="162" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">dim_date</text>
+<text x="1458" y="162" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="end">6,687</text>
+<text x="1172" y="182" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">dim_property</text>
+<text x="1458" y="182" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="end">29,918</text>
+<text x="1172" y="202" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">dim_location</text>
+<text x="1458" y="202" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="end">223</text>
+<text x="1172" y="222" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">dim_host</text>
+<text x="1458" y="222" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="end">16,148</text>
+<text x="1172" y="256" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#555555" text-anchor="start">Facts</text>
+<text x="1172" y="276" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">fact_listing_day</text>
+<text x="1458" y="276" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="end">10,920,077</text>
+<text x="1172" y="296" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">fact_review</text>
+<text x="1458" y="296" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="end">999,099</text>
+<text x="1172" y="330" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#555555" text-anchor="start">Aggregates</text>
+<text x="1172" y="350" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">agg_listing_summary</text>
+<text x="1458" y="350" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="end">29,918</text>
+<text x="1172" y="370" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">agg_location_month</text>
+<text x="1458" y="370" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="end">13,364</text>
+<text x="1172" y="390" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="start">agg_peer_benchmark</text>
+<text x="1458" y="390" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1a1a1a" text-anchor="end">514</text>
+<text x="1458" y="142" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#555555" text-anchor="end">rows</text>
+<line x1="1084" y1="221" x2="1159" y2="221" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="30" y="520" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555555" text-anchor="start">What uses the outputs</text>
+<rect x="340" y="540" width="290" height="110" rx="6" fill="white" stroke="#555555" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="352" y="564" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555555" text-anchor="start">Reviews store and RAG chatbot</text>
+<text x="352" y="586" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">reviews_clean feeds MongoDB and the</text>
+<text x="352" y="604" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">ChromaDB embeddings</text>
+<rect x="650" y="540" width="250" height="110" rx="6" fill="white" stroke="#555555" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="662" y="564" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555555" text-anchor="start">Operational MySQL</text>
+<text x="662" y="586" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">listings_clean feeds the</text>
+<text x="662" y="604" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">operational listing tables</text>
+<line x1="600" y1="450" x2="500" y2="539" stroke="#444444" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<line x1="655" y1="450" x2="760" y2="539" stroke="#444444" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<rect x="950" y="540" width="250" height="110" rx="6" fill="white" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="962" y="564" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f4e79" text-anchor="start">Analytics queries Q1 to Q10</text>
+<text x="962" y="586" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">Prices, availability, hosts,</text>
+<text x="962" y="604" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">review trend, pricing</text>
+<text x="962" y="622" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">opportunities</text>
+<rect x="1220" y="540" width="250" height="110" rx="6" fill="white" stroke="#555555" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1232" y="564" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555555" text-anchor="start">Streamlit dashboard</text>
+<text x="1232" y="586" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">Charts read the agg_ tables;</text>
+<text x="1232" y="604" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">drill-downs read</text>
+<text x="1232" y="622" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1a1a1a" text-anchor="start">fact_listing_day</text>
+<line x1="1230" y1="470" x2="1090" y2="539" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="1345" y1="470" x2="1345" y2="539" stroke="#444444" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="30" y="700" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555555" text-anchor="start">Solid boxes: built and run in this pipeline  ·  Dashed boxes: components owned by teammates that consume these outputs.</text>
+</svg>
