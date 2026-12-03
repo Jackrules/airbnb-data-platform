@@ -217,7 +217,7 @@ WHERE b.priced_listings >= 10
   AND a.avg_price_usd < b.price_p25_usd
   AND p.review_score_rating >= 4.8
   AND p.number_of_reviews >= 20
-ORDER BY pct_vs_peer_median
+ORDER BY pct_vs_peer_median, p.listing_id
 LIMIT 25;
 
 -- ---------------------------------------------------------------------
