@@ -30,6 +30,7 @@ CHROMA_DIR=$APP/data/chroma_db
 SPARK_DRIVER_MEMORY=5g
 PYSPARK_PYTHON=$APP/.venv/bin/python
 PYSPARK_DRIVER_PYTHON=$APP/.venv/bin/python
+RAG_MAX_TOKENS=128
 EOF
 chmod +x "$APP"/deploy/*.sh
 chown -R airbnb:airbnb "$APP"
@@ -56,8 +57,11 @@ echo "app started on port 8501 (housing page works now; chatbot after step 6)"
 step "5/7 Spark ETL: raw files -> staging Parquet -> star schema in RDS"
 "${RUN[@]}" "$PY" spark/etl_warehouse.py --init-schema
 
+# A t3.large (the largest type the Learner Lab allows) embeds only ~20-30 reviews a second, so the
+# server indexes a lighter set than the rag/ defaults: reviews since 2024, up to 5 per listing,
+# cut to 128 tokens (RAG_MAX_TOKENS above). Resumable if the lab session ends mid-build.
 step "6/7 review embeddings into ChromaDB"
-"${RUN[@]}" "$PY" rag/build_index.py
+"${RUN[@]}" "$PY" rag/build_index.py --since 2024-01-01 --per-listing 5 --min-words 10
 
 step "7/7 restart the app with the finished index"
 systemctl restart airbnb-app

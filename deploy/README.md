@@ -47,10 +47,16 @@ server: `deploy/with_db_secret.sh` reads them from Secrets Manager when a proces
    | 3 | download the Inside Airbnb files (155 MB) | 1 min |
    | 4 | load Zillow tables, **start the app** (housing page works from here) | 1 min |
    | 5 | Spark ETL into RDS (10.9M-row fact table) | 15 to 30 min |
-   | 6 | embed reviews into ChromaDB (the chatbot works from here) | 30 to 60 min |
+   | 6 | embed reviews into ChromaDB (the chatbot works from here) | about 45 min |
    | 7 | restart the app, print table row counts | seconds |
 
    Watch it with `bash deploy/status.sh` in CloudShell (`bash deploy/status.sh 80` for more lines).
+
+   The Learner Lab allows nothing bigger than t3.large, whose 2 vCPUs embed only about 20 to 30
+   reviews a second. So the server indexes a lighter set than the `rag/` defaults: reviews since
+   2024, up to 5 per listing, cut to 128 tokens. The build resumes where it stopped if the lab
+   session ends. For the full default set (about 150,000 reviews), build the index on a faster
+   machine and copy `data/chroma_db/` to `/opt/airbnb/data/chroma_db/`.
 
 ## Turn on written chatbot answers
 
