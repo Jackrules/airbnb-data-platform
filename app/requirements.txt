@@ -3,3 +3,4 @@ pandas>=2.0
 plotly>=5.20
 streamlit>=1.50
 pymysql>=1.1        # only for HOUSING_SOURCE=mysql
+cryptography        # pymysql login to MySQL 8 (caching_sha2_password) without TLS
