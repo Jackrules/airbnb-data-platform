@@ -20,7 +20,9 @@ neighbourhood, borough, room type, price and rating so the chatbot can filter.
     python rag/build_index.py --limit 5000        # quick test
     python rag/build_index.py --reset             # drop the collection first
 
-Re-running is safe: documents are upserted by review id.
+Re-running is safe and resumes: reviews already in the collection are skipped.
+On a 2-vCPU server embedding runs at roughly 15 to 30 reviews a second; see deploy/setup_server.sh
+for the lighter settings used there.
 """
 import argparse
 import json
@@ -162,17 +164,27 @@ def main(argv=None, embedding_fn=None) -> int:
             pass
     col = get_collection(create=True, embedding_fn=embedding_fn)
 
+    # Embed in order of length so each batch pads to similar-length texts (several times faster).
+    df = df.iloc[df.comments.str.len().argsort(kind="stable")].reset_index(drop=True)
     start, n = time.time(), len(df)
+    skipped = 0
     for i in range(0, n, BATCH):
         part = df.iloc[i:i + BATCH]
-        col.upsert(ids=[f"r{int(r)}" for r in part.review_id],
-                   documents=part.comments.tolist(),
-                   metadatas=[metadata(r) for r in part.itertuples(index=False)])
+        ids = [f"r{int(r)}" for r in part.review_id]
+        # Resume: skip reviews already in the collection (from an interrupted run).
+        have = set(col.get(ids=ids, include=[])["ids"])
+        if have:
+            keep = [x not in have for x in ids]
+            part, ids = part[keep], [x for x in ids if x not in have]
+            skipped += len(have)
+        if ids:
+            col.upsert(ids=ids, documents=part.comments.tolist(),
+                       metadatas=[metadata(r) for r in part.itertuples(index=False)])
         done = min(i + BATCH, n)
         rate = done / max(time.time() - start, 1e-9)
-        if done == n or (i // BATCH) % 20 == 0:
-            print(f"  {done:>9,} / {n:,} embedded  ({rate:,.0f}/s, ~{(n - done) / rate / 60:,.0f} min left)",
-                  flush=True)
+        if done == n or (i // BATCH) % 5 == 0:
+            print(f"  {done:>9,} / {n:,} done ({skipped:,} already indexed)  ({rate:,.0f}/s, "
+                  f"~{(n - done) / rate / 60:,.0f} min left)", flush=True)
     write_facets(df)
     print(f"collection {settings()['collection']} in {settings()['chroma_dir']}: {col.count():,} documents")
     return 0
