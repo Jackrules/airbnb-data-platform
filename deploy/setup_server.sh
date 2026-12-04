@@ -18,11 +18,11 @@ step() { echo; echo "=== $(date -u '+%Y-%m-%d %H:%M:%S') UTC  STEP $*"; push_log
 trap 'echo "=== FAILED at line $LINENO (exit $?)"; push_log' ERR
 
 step "1/7 packages and Python environment"
-dnf install -y -q python3.11 python3.11-pip java-17-amazon-corretto-headless jq mariadb105
+dnf install -y -q python3.11 python3.11-pip java-17-amazon-corretto-headless jq
 id airbnb >/dev/null 2>&1 || useradd -r -m -d /home/airbnb -s /sbin/nologin airbnb
 python3.11 -m venv "$APP/.venv"
 "$APP/.venv/bin/pip" install -q --upgrade pip
-"$APP/.venv/bin/pip" install -q -r "$APP/requirements.txt" -r "$APP/app/requirements.txt" -r "$APP/rag/requirements.txt"
+"$APP/.venv/bin/pip" install -q -r "$APP/requirements.txt" -r "$APP/app/requirements.txt" -r "$APP/rag/requirements.txt" cryptography
 cat > "$APP/.env" <<EOF
 HOUSING_SOURCE=mysql
 CHROMA_DIR=$APP/data/chroma_db
@@ -33,8 +33,12 @@ chown -R airbnb:airbnb "$APP"
 RUN=(sudo -u airbnb -H "$APP/deploy/with_db_secret.sh")
 PY="$APP/.venv/bin/python"
 
+# Database queries go through pymysql: MySQL 8.4 logs in with caching_sha2_password, which
+# pymysql handles (with the cryptography package) and the MariaDB command-line client may not.
+SQL=("${RUN[@]}" "$PY" deploy/sql.py)
+
 step "2/7 database connection"
-"${RUN[@]}" bash -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" -e "SELECT VERSION() AS mysql_version"'
+"${SQL[@]}" "SELECT VERSION() AS mysql_version"
 
 step "3/7 download Inside Airbnb files"
 "${RUN[@]}" "$PY" scripts/download_data.py
@@ -54,7 +58,6 @@ step "6/7 review embeddings into ChromaDB"
 
 step "7/7 restart the app with the finished index"
 systemctl restart airbnb-app
-"${RUN[@]}" bash -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" -t -e "
-  SELECT table_name, table_rows FROM information_schema.tables WHERE table_schema = \"airbnb_dw\" ORDER BY table_name"'
+"${SQL[@]}" "SELECT table_name, table_rows FROM information_schema.tables WHERE table_schema = 'airbnb_dw' ORDER BY table_name"
 echo "=== SETUP COMPLETE"
 push_log

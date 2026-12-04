@@ -80,7 +80,9 @@ credit: delete the secret (and reboot) when the project is over.
   sudo -u airbnb /opt/airbnb/deploy/with_db_secret.sh /opt/airbnb/.venv/bin/python rag/build_index.py
   ```
 - **Query the warehouse:** from the server,
-  `sudo -u airbnb /opt/airbnb/deploy/with_db_secret.sh bash -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -h $MYSQL_HOST -u $MYSQL_USER airbnb_dw'`.
+  `sudo -u airbnb /opt/airbnb/deploy/with_db_secret.sh /opt/airbnb/.venv/bin/python deploy/sql.py "SELECT COUNT(*) FROM fact_listing_day"`.
+- **Password rotation:** RDS rotates the master password in Secrets Manager every 7 days. The
+  app reads it at start-up, so if the housing page ever reports a login error, restart the app.
 - **Ship new code:** upload a new bundle to CloudShell, then
   `aws s3 cp airbnb-platform-bundle.zip s3://airbnb-platform-<account>/code/bundle.zip`, and on
   the server `aws s3 cp s3://airbnb-platform-<account>/code/bundle.zip /tmp/b.zip && sudo unzip -oq /tmp/b.zip -d /opt/airbnb && sudo chown -R airbnb:airbnb /opt/airbnb && sudo systemctl restart airbnb-app`.
