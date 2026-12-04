@@ -1,0 +1,5 @@
+# Review RAG. Install with: pip install -r rag/requirements.txt
+chromadb>=1.0          # vector store + bundled ONNX all-MiniLM-L6-v2 embeddings (no PyTorch)
+pandas>=2.0
+pyarrow>=14            # reads the ETL's Parquet output
+anthropic>=0.40        # only needed for written answers (ANTHROPIC_API_KEY)
