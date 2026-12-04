@@ -23,10 +23,13 @@ id airbnb >/dev/null 2>&1 || useradd -r -m -d /home/airbnb -s /sbin/nologin airb
 python3.11 -m venv "$APP/.venv"
 "$APP/.venv/bin/pip" install -q --upgrade pip
 "$APP/.venv/bin/pip" install -q -r "$APP/requirements.txt" -r "$APP/app/requirements.txt" -r "$APP/rag/requirements.txt" cryptography
+# PYSPARK_PYTHON: Spark's worker processes must use the venv's Python 3.11, not the system 3.9
 cat > "$APP/.env" <<EOF
 HOUSING_SOURCE=mysql
 CHROMA_DIR=$APP/data/chroma_db
 SPARK_DRIVER_MEMORY=5g
+PYSPARK_PYTHON=$APP/.venv/bin/python
+PYSPARK_DRIVER_PYTHON=$APP/.venv/bin/python
 EOF
 chmod +x "$APP"/deploy/*.sh
 chown -R airbnb:airbnb "$APP"
