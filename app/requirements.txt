@@ -1,0 +1,5 @@
+# Dashboard (Streamlit). Install with: pip install -r app/requirements.txt
+pandas>=2.0
+plotly>=5.20
+streamlit>=1.50
+pymysql>=1.1        # only for HOUSING_SOURCE=mysql
