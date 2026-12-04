@@ -1,0 +1,14 @@
+[Unit]
+Description=Airbnb NYC analytics (Streamlit)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=airbnb
+WorkingDirectory=/opt/airbnb
+ExecStart=/opt/airbnb/deploy/with_db_secret.sh /opt/airbnb/.venv/bin/streamlit run app/streamlit_app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
