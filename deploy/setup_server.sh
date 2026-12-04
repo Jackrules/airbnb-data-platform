@@ -57,9 +57,9 @@ echo "app started on port 8501 (housing page works now; chatbot after step 6)"
 step "5/7 Spark ETL: raw files -> staging Parquet -> star schema in RDS"
 "${RUN[@]}" "$PY" spark/etl_warehouse.py --init-schema
 
-# A t3.large (the largest type the Learner Lab allows) embeds only ~20-30 reviews a second, so the
+# A t3.large (the largest type the Learner Lab allows) embeds about 50 reviews a second, so the
 # server indexes a lighter set than the rag/ defaults: reviews since 2024, up to 5 per listing,
-# cut to 128 tokens (RAG_MAX_TOKENS above). Resumable if the lab session ends mid-build.
+# cut to 128 tokens (RAG_MAX_TOKENS above): ~45,000 reviews, ~16 minutes. Resumable.
 step "6/7 review embeddings into ChromaDB"
 "${RUN[@]}" "$PY" rag/build_index.py --since 2024-01-01 --per-listing 5 --min-words 10
 

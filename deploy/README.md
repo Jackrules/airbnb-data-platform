@@ -37,8 +37,9 @@ server: `deploy/with_db_secret.sh` reads them from Secrets Manager when a proces
    unzip -oq airbnb-platform-bundle.zip -d airbnb-platform && cd airbnb-platform
    bash deploy/create_stack.sh
    ```
-   It takes about 15 minutes (most of it waiting for RDS) and prints the app URL.
-4. The server then sets itself up (`deploy/setup_server.sh`), about an hour in total:
+   It takes about 15 minutes (most of it waiting for RDS) and prints the app URL. The review
+   chatbot is the app's home page (`http://<ip>:8501/`); the housing page is `/housing`.
+4. The server then sets itself up (`deploy/setup_server.sh`), about 35 minutes in total:
 
    | Step | What | Time |
    |---|---|---|
@@ -46,17 +47,18 @@ server: `deploy/with_db_secret.sh` reads them from Secrets Manager when a proces
    | 2 | check the database connection | seconds |
    | 3 | download the Inside Airbnb files (155 MB) | 1 min |
    | 4 | load Zillow tables, **start the app** (housing page works from here) | 1 min |
-   | 5 | Spark ETL into RDS (10.9M-row fact table) | 15 to 30 min |
-   | 6 | embed reviews into ChromaDB (the chatbot works from here) | about 45 min |
+   | 5 | Spark ETL into RDS (10.9M-row fact table) | 11 min |
+   | 6 | embed 45,398 reviews into ChromaDB (the chatbot works from here) | 16 min |
    | 7 | restart the app, print table row counts | seconds |
 
    Watch it with `bash deploy/status.sh` in CloudShell (`bash deploy/status.sh 80` for more lines).
 
-   The Learner Lab allows nothing bigger than t3.large, whose 2 vCPUs embed only about 20 to 30
-   reviews a second. So the server indexes a lighter set than the `rag/` defaults: reviews since
-   2024, up to 5 per listing, cut to 128 tokens. The build resumes where it stopped if the lab
-   session ends. For the full default set (about 150,000 reviews), build the index on a faster
-   machine and copy `data/chroma_db/` to `/opt/airbnb/data/chroma_db/`.
+   The Learner Lab allows nothing bigger than t3.large (2 vCPUs), which embedded about 48
+   reviews a second in the first deployment. So the server indexes a lighter set than the
+   `rag/` defaults: reviews since 2024 with at least 10 words, up to 5 per listing, cut to 128
+   tokens (45,398 reviews from 12,959 listings, against 152,261 with the defaults). The build
+   resumes where it stopped if the lab session ends. For the full default set, build the index
+   on a faster machine and copy `data/chroma_db/` to `/opt/airbnb/data/chroma_db/`.
 
 ## Turn on written chatbot answers
 
@@ -91,7 +93,8 @@ credit: delete the secret (and reboot) when the project is over.
   app reads it at start-up, so if the housing page ever reports a login error, restart the app.
 - **Ship new code:** upload a new bundle to CloudShell, then
   `aws s3 cp airbnb-platform-bundle.zip s3://airbnb-platform-<account>/code/bundle.zip`, and on
-  the server `aws s3 cp s3://airbnb-platform-<account>/code/bundle.zip /tmp/b.zip && sudo unzip -oq /tmp/b.zip -d /opt/airbnb && sudo chown -R airbnb:airbnb /opt/airbnb && sudo systemctl restart airbnb-app`.
+  the server `aws s3 cp s3://airbnb-platform-<account>/code/bundle.zip /tmp/b.zip && sudo unzip -oq /tmp/b.zip -d /opt/airbnb && sudo chmod +x /opt/airbnb/deploy/*.sh && sudo chown -R airbnb:airbnb /opt/airbnb && sudo systemctl restart airbnb-app`
+  (unzip drops the scripts' executable bit, hence the chmod).
 
 ## Remove it
 

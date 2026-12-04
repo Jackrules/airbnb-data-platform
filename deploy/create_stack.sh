@@ -107,6 +107,6 @@ if [ "$EIP" = "None" ]; then
 fi
 
 say "Done"
-echo "App URL:        http://$EIP:8501   (pages appear as the server finishes setting up, about 1 hour)"
+echo "App URL:        http://$EIP:8501   (housing page in ~10 min, review chatbot in ~35 min)"
 echo "Progress:       bash deploy/status.sh"
 echo "Instance:       $IID"
