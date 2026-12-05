@@ -250,7 +250,16 @@ def comparison_tab(dim: pd.DataFrame, fact: pd.DataFrame) -> None:
 
 def render() -> None:
     theme.apply()
-    dim, fact = get_data()
+    try:
+        dim, fact = get_data()
+    except FileNotFoundError as exc:
+        # Same behaviour as the other pages: say what is missing instead of showing a traceback.
+        st.error(f"The Zillow housing data is not available. {exc}")
+        return
+    except Exception as exc:  # for example HOUSING_SOURCE=mysql and the warehouse cannot be reached
+        st.error(f"The housing data could not be loaded ({type(exc).__name__}). Run "
+                 "`python scripts/prepare_zillow.py`, or check the MySQL settings when HOUSING_SOURCE=mysql.")
+        return
     theme.hero("NEW YORK METRO  /  HOUSING MARKET CONTEXT",
                "How expensive is New York to own?",
                "Typical home values, price growth and for-sale supply in the New York metro area against "
