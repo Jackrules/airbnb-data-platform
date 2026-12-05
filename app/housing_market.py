@@ -20,13 +20,14 @@ import plotly.graph_objects as go
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import theme  # noqa: E402
 from housing_data import MEASURES, NYC, US, comparison_table, load, snapshot  # noqa: E402
 
 # Categorical slots (fixed order; a metro keeps its colour while it stays selected).
-SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+SERIES = ["#0d9488", "#f47230", "#257de0", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 US_GRAY = "#8a8a8a"
 # Sequential (one hue, light -> dark) and diverging (red <- gray -> blue) scales.
-SEQUENTIAL = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+SEQUENTIAL = ["#d5f2ee", "#a7e1d9", "#6fc9bd", "#36ab9f", "#0d9488", "#0b766d", "#0a524d"]
 DIVERGING = [[0, "#a52a2b"], [0.25, "#ec4647"], [0.42, "#f6b0b0"], [0.5, "#e4e4e4"],
              [0.58, "#9dc8f7"], [0.75, "#338ced"], [1, "#0f4a96"]]
 DEFAULT_PEERS = [NYC, "Los Angeles, CA", "Chicago, IL", "Miami, FL", "Boston, MA",
@@ -121,7 +122,7 @@ def map_tab(dim: pd.DataFrame, fact: pd.DataFrame) -> None:
     if len(ny) and NYC not in set(top.metro):
         top = pd.concat([top, ny.assign(**{"rank": ny["rank"]})])
     top = top.sort_values(measure)
-    colors = ["#191919" if m == NYC else SERIES[0] for m in top.metro]
+    colors = ["#172d40" if m == NYC else theme.TEAL for m in top.metro]
     bar = go.Figure(go.Bar(x=top[measure], y=[f"{m}  (#{r})" for m, r in zip(top.metro, top["rank"])],
                            orientation="h", marker=dict(color=colors, cornerradius=4),
                            customdata=top[["metro", measure]].values,
@@ -248,11 +249,15 @@ def comparison_tab(dim: pd.DataFrame, fact: pd.DataFrame) -> None:
 
 
 def render() -> None:
+    theme.apply()
     dim, fact = get_data()
-    st.title("Housing market: New York vs other US metros")
-    st.caption("Source: Zillow Research, metro-level data for single-family homes and condos, through "
-               f"{fact.month.max():%B %Y}. Context for the Airbnb pricing analysis: Zillow covers the whole "
-               "New York metro area, while the Airbnb data is New York City neighbourhoods.")
+    theme.hero("NEW YORK METRO  /  HOUSING MARKET CONTEXT",
+               "How expensive is New York to own?",
+               "Typical home values, price growth and for-sale supply in the New York metro area against "
+               "other US metros: the ownership backdrop to the city's Airbnb prices.",
+               f"ZILLOW RESEARCH  •  SINGLE-FAMILY AND CONDO  •  THROUGH {fact.month.max():%B %Y}".upper())
+    st.caption("Zillow covers the whole New York metro area (NYC, Long Island, northern New Jersey, Hudson "
+               "Valley); the Airbnb data covers New York City only, so the two are compared, not joined.")
     tab_map, tab_cmp = st.tabs(["Housing price map", "City comparison"])
     with tab_map:
         map_tab(dim, fact)

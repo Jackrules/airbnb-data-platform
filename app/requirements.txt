@@ -1,6 +1,9 @@
-# Dashboard (Streamlit). Install with: pip install -r app/requirements.txt
+# Streamlit app: market dashboard (app.py), review chatbot, housing market page.
+# Install from the repository root: python -m pip install -r app/requirements.txt -r rag/requirements.txt
+streamlit>=1.50       # st.navigation(position="top"), segmented_control, width="stretch"
 pandas>=2.0
-plotly>=5.20
-streamlit>=1.50
-pymysql>=1.1        # only for HOUSING_SOURCE=mysql
-cryptography        # pymysql login to MySQL 8 (caching_sha2_password) without TLS
+altair>=5.0           # market dashboard charts
+plotly>=5.20          # housing map and comparison charts
+pymysql>=1.1          # MySQL warehouse airbnb_dw
+cryptography          # pymysql login to MySQL 8 (caching_sha2_password) without TLS
+python-dotenv>=1.0    # market dashboard reads .env
