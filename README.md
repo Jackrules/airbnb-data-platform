@@ -7,6 +7,13 @@ Team: Aibar Imashev, Song Ying, Jack Bradish, Wei Bowen
 
 ## Architecture
 
+- Live app (AWS, up while the lab session is running): <http://3.232.198.27:8501>
+- Group report: [`docs/ISOM671_Airbnb_Project_Report.pdf`](docs/ISOM671_Airbnb_Project_Report.pdf)
+
+![System architecture](docs/architecture.png)
+
+The same flow as text:
+
 ```
 Inside Airbnb files          Operational stores        Processing          Warehouse              Application
 listings / calendar /  --->  MySQL (listings,     ---> Spark ETL    --->   MySQL star schema ---> Streamlit dashboard
@@ -273,8 +280,9 @@ In PowerShell, step 1 of the setup above is `Copy-Item .env.example .env`.
 3. **Model** into `data/processed/warehouse/` (Parquet): builds the dimensions with surrogate keys,
    then the facts and aggregates. Calendar rows and reviews whose listing is not in the listings
    file are dropped and counted.
-4. **Load** into MySQL in parallel batches (the 10.9M-row fact table takes about six minutes locally), then verifies that row counts match, that the aggregates
-   add up to the fact table, and that every fact row has matching dimension rows.
+4. **Load** into MySQL in parallel batches (the 10.9M-row fact table takes about six minutes
+   locally), then verifies that row counts match, that the aggregates add up to the fact table,
+   and that every fact row has matching dimension rows.
 
 Price rule: this scrape's calendar file has no price column, so `price_usd` is the listing's
 nightly price repeated on each date (if a scrape's calendar does carry prices, the ETL uses those).

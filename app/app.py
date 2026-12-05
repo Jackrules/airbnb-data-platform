@@ -124,7 +124,7 @@ with st.sidebar:
     st.markdown("#### Market filters")
     selected_boroughs = st.multiselect("Borough", boroughs, default=boroughs, key="selected_boroughs")
     selected_rooms = st.multiselect("Room type", rooms, default=rooms, key="selected_rooms")
-    st.button("↺  Reset filters", use_container_width=True, on_click=reset_filters)
+    st.button("↺  Reset filters", width="stretch", on_click=reset_filters)
     st.divider()
     st.caption("**DATA SOURCE**")
     st.caption("Inside Airbnb · New York City")
@@ -179,7 +179,7 @@ if not valid_p.empty:
         y=alt.Y("group:N",title=None,sort=price_groups["group"].tolist(),axis=alt.Axis(labelLimit=360,labelFontSize=12,labelColor="#284155",ticks=False,domain=False)),
         tooltip=[alt.Tooltip("borough:N",title="Borough"),alt.Tooltip("neighbourhood:N",title="Neighbourhood"),alt.Tooltip("room_type:N",title="Room type"),alt.Tooltip("listings:Q",title="Listings",format=","),alt.Tooltip("price_median_usd:Q",title="Median price",format="$.0f")],
     ).properties(height=max(330,top_n*42),background="transparent").configure_view(stroke=None)
-    st.altair_chart(price_chart,use_container_width=True)
+    st.altair_chart(price_chart,width="stretch")
 else:
     st.info("No valid price benchmarks in this selection.")
 
@@ -197,7 +197,7 @@ if not m.empty:
     )
     area=trend_base.mark_area(opacity=.10,color="#0d9488")
     line=trend_base.mark_line(strokeWidth=3.5,color="#0d9488",point=alt.OverlayMarkDef(filled=True,color="#0d9488",size=75))
-    st.altair_chart((area+line).properties(height=290,background="transparent").configure_view(stroke=None),use_container_width=True)
+    st.altair_chart((area+line).properties(height=290,background="transparent").configure_view(stroke=None),width="stretch")
 
 if len(selected_boroughs)==1:
     comparison=f.groupby("room_type",as_index=False)[["calendar_nights","available_nights"]].sum()
@@ -218,7 +218,7 @@ compare_chart=alt.Chart(comparison).mark_bar(cornerRadiusEnd=6,size=26,color="#5
     y=alt.Y(f"{group_col}:N",title=None,sort="-x",axis=alt.Axis(labelFontSize=12,labelColor="#284155",domain=False,ticks=False,labelLimit=260)),
     tooltip=[alt.Tooltip(f"{group_col}:N",title="Group"),alt.Tooltip("availability_pct:Q",title="Availability",format=".1f")],
 ).properties(height=max(185,53*len(comparison)),background="transparent").configure_view(stroke=None)
-st.altair_chart(compare_chart,use_container_width=True)
+st.altair_chart(compare_chart,width="stretch")
 
 st.markdown('<div class="section-label">05 / TAKEAWAYS</div>',unsafe_allow_html=True)
 st.markdown('<div class="section-heading">What stands out?</div>',unsafe_allow_html=True)
