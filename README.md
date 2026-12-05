@@ -15,6 +15,9 @@ reviews (.csv.gz)            calendar, location)       (PySpark)           (airb
                                                             +----------->  ChromaDB embeddings -> RAG chatbot
 ```
 
+In the current version the Spark ETL reads the raw files directly. The operational MySQL and
+MongoDB stores are loaded from the same files and share `listing_id` with the warehouse.
+
 ## Repository layout
 
 | Folder | Contents | Owner |
@@ -72,6 +75,102 @@ What this scrape contains (from `python spark/profile_raw.py`):
 | listings | 29,918 | 16,148 hosts, 223 neighbourhoods; 35% of listings have no price |
 | calendar | 10,920,077 | 2026-09-14 to 2027-09-14; availability only, no price column |
 | reviews | 999,099 | 2009-05-25 to 2026-09-14 |
+
+## Operational databases: MySQL and MongoDB
+
+The operational layer stores the Inside Airbnb data the way a running business would use it:
+MySQL for structured listing and availability data, MongoDB for guest review text.
+
+| Store | Database | Tables / collections | Rows / documents |
+|---|---|---|---|
+| MySQL 8 | `airbnb_operational` | `locations`, `listings`, `calendar` | 230 / 29,918 / 10,920,077 |
+| MongoDB | `airbnb` | `reviews` | 999,099 |
+
+### Files
+
+| File | What it does |
+|---|---|
+| `sql/operational/01_create_schema.sql` | creates `airbnb_operational` with primary keys, foreign keys and indexes |
+| `sql/operational/02_load_listings.py` | checks and loads `neighbourhoods.csv` into `locations` and `listings.csv` into `listings` |
+| `sql/operational/03_load_calendar.py` | checks and loads `calendar.csv` into `calendar` (10.9M rows, batches of 2,000) |
+| `sql/operational/05_verify_mysql.sql` | row counts, keys, data types, integrity checks and example queries |
+| `nosql/04_load_reviews_mongo.py` | checks and loads `reviews.csv` into MongoDB and creates the indexes |
+| `nosql/06_verify_mongo.js` | document count, sample document, indexes and example queries |
+
+### Setup
+
+Tested on Windows 11 with Python 3.14, MySQL 8 and MongoDB 9.0. Requirements: Python 3.9+, MySQL 8, MongoDB 7+ (local, or Atlas), `mongosh`.
+
+```
+pip install mysql-connector-python pymongo
+```
+
+Set the MySQL password for the current terminal (it is read by the loaders and never saved):
+
+```
+set MYSQL_PASSWORD=<your password>        # Windows cmd
+export MYSQL_PASSWORD=<your password>     # Mac / Linux
+```
+
+The loaders read the unzipped CSV files. After `python scripts/download_data.py`, unzip them
+into `data/raw/` (works on Windows and Mac):
+
+```
+python -c "import gzip,shutil;[shutil.copyfileobj(gzip.open(f'data/raw/{n}.csv.gz','rb'),open(f'data/raw/{n}.csv','wb')) for n in ['listings','calendar','reviews']]"
+```
+
+`data/raw/` should then have `listings.csv`, `calendar.csv`, `reviews.csv` and `neighbourhoods.csv`.
+
+### Run, in this order
+
+```
+# 1. create the MySQL schema
+mysql -u root -p < sql/operational/01_create_schema.sql
+
+# 2. check the source files first (no database needed), then load
+python sql/operational/02_load_listings.py --data-dir data/raw --check-only
+python sql/operational/02_load_listings.py --data-dir data/raw
+python sql/operational/03_load_calendar.py --data-dir data/raw --check-only
+python sql/operational/03_load_calendar.py --data-dir data/raw
+
+# 3. load reviews into MongoDB
+python nosql/04_load_reviews_mongo.py --data-dir data/raw --check-only
+python nosql/04_load_reviews_mongo.py --data-dir data/raw
+
+# 4. verify
+mysql -u root -p -t airbnb_operational < sql/operational/05_verify_mysql.sql
+mongosh --quiet nosql/06_verify_mongo.js
+```
+
+The verify SQL can also be opened and run in MySQL Workbench.
+
+On Windows, run the `<` commands in `cmd`, not PowerShell.
+
+If `MYSQL_PASSWORD` is not set, the MySQL scripts ask for the password when they run.
+`--host`, `--port` and `--user` can be changed on the command line.
+The MongoDB script uses `MONGO_URI` from the environment, or `mongodb://localhost:27017`.
+
+### Data rules
+
+- Every loader checks the source file before writing: IDs must be unique, every listing must
+  match a neighbourhood, and every calendar row and review must match a listing.
+- A loader stops if its target table or collection already has data, so nothing is overwritten.
+- MySQL loads run in one transaction. Row counts (and, for the calendar, available nights and
+  the date range) are compared with the source before `COMMIT`; any error rolls back.
+- Prices: `$` and `,` are removed; empty prices are stored as NULL (35% of listings).
+- Latitude and longitude are `DECIMAL(18,15)` to keep all source decimals (up to 15). With
+  `DECIMAL(9,6)` the load stopped with MySQL error 1265 (data truncated).
+- `listing_id` and `host_id` are `BIGINT UNSIGNED` (the largest IDs are about 1.8 x 10^18).
+- Reviews: `<br/>` tags are turned into line breaks. Each review document keeps a copy of the
+  listing's name, borough, neighbourhood and room type, so reviews can be filtered without a join.
+
+### AWS
+
+The scripts are tested on local MySQL and MongoDB. To load cloud databases instead, no code
+change is needed. For MySQL on RDS, pass the endpoint: `--host <rds-endpoint> --user <rds-user>`.
+For MongoDB Atlas, set the `MONGO_URI` environment variable to the Atlas connection string
+before running `04_load_reviews_mongo.py`. No passwords or connection strings are stored in
+the repository.
 
 ## Warehouse pipeline: setup and run
 
@@ -203,8 +302,7 @@ drill-downs filtered to a neighbourhood or listing. Queries Q1 to Q10 in
 
 | Output | For |
 |---|---|
-| `data/processed/staging/reviews_clean` (Parquet: `review_id`, `listing_id`, `review_date`, `comments`) | MongoDB load and RAG embeddings |
-| `data/processed/staging/listings_clean` (Parquet, typed) | operational MySQL load |
+| `data/processed/staging/reviews_clean` (Parquet: `review_id`, `listing_id`, `review_date`, `comments`) | RAG embeddings |
 | MySQL schema `airbnb_dw` | Streamlit dashboard |
 
 ## AWS deployment
