@@ -1,9 +1,16 @@
 """
 Turn retrieved reviews into an answer.
 
-With ANTHROPIC_API_KEY set, Claude writes a short answer grounded only in the retrieved reviews,
-citing them as [1], [2], ... Without a key (or if the API call fails) the chatbot still works:
-it returns the reviews themselves with the words guests use most often across them.
+Answer modes, chosen by environment variables (never by code edits, never with keys in files):
+    ANTHROPIC_API_KEY set                      -> Claude via the Anthropic API (model ANTHROPIC_MODEL)
+    LLM_PROVIDER=bedrock and BEDROCK_MODEL_ID  -> Amazon Bedrock Converse API, signed with the AWS
+                                                  credentials already present (EC2 instance role); no key
+    neither                                    -> retrieval only: the reviews plus their common phrases
+LLM_PROVIDER=none forces retrieval only. If the LLM call fails, the page falls back to retrieval
+only and says so; it never shows a made-up answer.
+
+The model sees only the retrieved reviews and must cite them as [1], [2], ... Citations that do not
+match a retrieved review are reported, so ungrounded numbering is visible.
 """
 import os
 import re
@@ -34,6 +41,18 @@ really everything would definitely highly recommend thank thanks us one get got 
 location clean""".split())
 
 
+def mode() -> dict:
+    """Which answer mode is configured: {"provider", "model", "label"}. Never returns a key."""
+    forced = os.environ.get("LLM_PROVIDER", "").strip().lower()
+    if forced != "none" and os.environ.get("ANTHROPIC_API_KEY") and forced in ("", "anthropic"):
+        model = settings()["anthropic_model"]
+        return {"provider": "anthropic", "model": model, "label": f"Claude via Anthropic API ({model})"}
+    if forced == "bedrock" and os.environ.get("BEDROCK_MODEL_ID"):
+        model = os.environ["BEDROCK_MODEL_ID"]
+        return {"provider": "bedrock", "model": model, "label": f"Amazon Bedrock ({model})"}
+    return {"provider": "none", "model": None, "label": "Retrieval only (no LLM configured)"}
+
+
 def _context(hits) -> str:
     blocks = []
     for i, h in enumerate(hits, 1):
@@ -52,32 +71,56 @@ def keywords(hits, n: int = 10) -> list[tuple[str, int]]:
     return [(k, v) for k, v in counts.most_common(n) if v > 1]
 
 
-def answer(question: str, hits) -> dict:
-    """Returns {"text", "mode": "claude" | "retrieval-only", "model", "note"}."""
-    if not hits:
-        return {"text": "No reviews matched. Try removing a filter or rephrasing.", "mode": "retrieval-only",
-                "model": None, "note": None}
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    model = settings()["anthropic_model"]
-    note = None
-    if key:
-        try:
-            import anthropic
+def citations(text: str, n_hits: int) -> tuple[list[int], list[int]]:
+    """(valid citation numbers used, citation numbers that match no retrieved review)."""
+    used = sorted({int(x) for group in re.findall(r"\[([\d,\s\-–]+)\]", text)
+                   for x in re.findall(r"\d+", group)})
+    return [c for c in used if 1 <= c <= n_hits], [c for c in used if not 1 <= c <= n_hits]
 
-            client = anthropic.Anthropic(api_key=key)
-            msg = client.messages.create(
-                model=model, max_tokens=600, system=SYSTEM,
-                messages=[{"role": "user", "content": f"Guest reviews:\n\n{_context(hits)}\n\n"
-                                                      f"Question: {question}"}],
-            )
-            text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
-            return {"text": text, "mode": "claude", "model": model, "note": None}
-        except Exception as exc:  # fall back rather than break the page
-            note = f"Claude API call failed ({type(exc).__name__}); showing the retrieved reviews instead."
+
+def _call_anthropic(model: str, prompt: str) -> str:
+    import anthropic
+
+    client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+    msg = client.messages.create(model=model, max_tokens=600, system=SYSTEM,
+                                 messages=[{"role": "user", "content": prompt}])
+    return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
+
+
+def _call_bedrock(model: str, prompt: str) -> str:
+    import boto3
+
+    region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
+    client = boto3.client("bedrock-runtime", region_name=region)
+    out = client.converse(modelId=model, system=[{"text": SYSTEM}],
+                          messages=[{"role": "user", "content": [{"text": prompt}]}],
+                          inferenceConfig={"maxTokens": 600, "temperature": 0.2})
+    return "".join(part.get("text", "") for part in out["output"]["message"]["content"]).strip()
+
+
+def answer(question: str, hits) -> dict:
+    """Returns {"text", "mode", "model", "note", "cited", "bad_citations"}."""
+    base = {"cited": [], "bad_citations": []}
+    if not hits:
+        return {**base, "text": "No reviews matched. Try removing a filter or rephrasing.",
+                "mode": "retrieval-only", "model": None, "note": None}
+    cfg = mode()
+    note = None
+    if cfg["provider"] != "none":
+        prompt = f"Guest reviews:\n\n{_context(hits)}\n\nQuestion: {question}"
+        try:
+            call = _call_anthropic if cfg["provider"] == "anthropic" else _call_bedrock
+            text = call(cfg["model"], prompt)
+            cited, bad = citations(text, len(hits))
+            return {"text": text, "mode": cfg["provider"], "model": cfg["model"], "note": None,
+                    "cited": cited, "bad_citations": bad}
+        except Exception as exc:  # fall back rather than break the page; never echo credentials
+            note = (f"The {cfg['label']} call failed ({type(exc).__name__}), so there is no written "
+                    "answer; these are the most relevant reviews.")
     else:
-        note = "No ANTHROPIC_API_KEY set, so no written answer; these are the most relevant reviews."
+        note = "No LLM is configured, so there is no written answer; these are the most relevant reviews."
     common = keywords(hits)
     text = (f"Found {len(hits)} relevant reviews."
             + (" Phrases that come up in more than one: " + ", ".join(f"*{k}* ({v})" for k, v in common) + "."
                if common else ""))
-    return {"text": text, "mode": "retrieval-only", "model": None, "note": note}
+    return {**base, "text": text, "mode": "retrieval-only", "model": None, "note": note}
