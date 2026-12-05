@@ -1,0 +1,86 @@
+## What are frequent complaints about noise?
+Filters: borough=Brooklyn, room type=All
+info Answer mode: retrieval only. No LLM is configured, so the page lists the matching reviews instead of writing an answer.
+
+Found 8 relevant reviews. Phrases that come up in more than one: sound insulation (3), noise unit (2), long term (2), young child (2), excessive noise (2), noise level (2), raised concerns (2).
+
+No LLM is configured, so there is no written answer; these are the most relevant reviews.
+
+
+Sources: 8 reviews
+
+[1] Modern Brownstone 1bd Apt with Sunny Garden · Entire home/apt, Bedford-Stuyvesant, Brooklyn · 2026-08-13 · similarity 0.59
+
+We booked a month and asked to leave early, as the space wasn't quite what we thought it was for the price for a long term stay. The hosts offered a partial refund and were accommodating in releasing us two weeks later. Two things I'd want to know before booking a long stay here. The noise. The unit sits directly beneath the hosts and their two young children with effectively no sound insulation. We were woken around 7am nearly every morning and it continued through the day. We both work from home, and it was relentless not something you adapt to over a month. The storage. There's essentially nowhere to put your things, in a listing that only accepts month long stays. Two of the three closets were full of the hosts' belongings. Steve responded to individual problems we raised quickly accommodating us. A month long stay here is a meaningfully different experience than the listing conveys.
+
+[2] Modern Greenpoint Guesthouse · Entire home/apt, Greenpoint, Brooklyn · $490/night · 2026-07-23 · similarity 0.52
+
+This is a truly great location and a nicely updated studio. And the office area is a nice tough. However, we've stayed at ~50 vacation rentals around the world, including many in NYC, and the noise in this unit is completely unacceptable. Yes, NYC can be noisy, we get that, but this unit is exceptionally loud. My wife and I literally felt we were sleeping on the street, to the point where it was impossible to get a good night's rest. When they remodeled this unit, insulation was clearly not on the list, which is unfortunate. The lighting half the lights were bright as possible fluorescent blue. No one wants to feel like they're staying in a hospital, so we just didn't use half the lights in the house. Highly suggest to the owner to change the bulbs. To sit on the toilet your knee hits the wall. Unfortunate design that wasn't thought through well during the remodel. The bathroom is spacious, yes the vanity is incredibly small with zero countertop/drawers. And no medicine cab!
+
+[3] Beautiful Lofty Apt, Heart of Williamsburg, BK · Entire home/apt, Williamsburg, Brooklyn · $336/night · 2025-12-05 · similarity 0.52
+
+I had an uncomfortable stay at this property. While the apartment is decent and well-located, the noise level was unbearable for my daughter and me, making sleep impossible. The kitchen also had mold on the appliances that wouldn't come off, and the cheap window air conditioning units offered no sound insulation or heat protection- it was so cold and loud Despite renting for a month, I checked out after just a few days due to the excessive noise and cold. We tried each room and ended up sleeping on the sofa, but it was still too loud with trash trucks, bus engines, and conversations outside. The host was aware I had a young child but didn’t inform me about the lack of an elevator or space for a stroller. When I raised my concerns, her response was slow, and she refused to take accountability or offer a refund. As a fellow Airbnb owner in a large city, I would never treat a guest this way. I would have stayed but honestly the noise was unbearable!
+
+[4] Beautiful Prospect Park South room · Private room, Flatbush, Brooklyn · $49/night · 2026-07-07 · similarity 0.52
+
+Most of all I was really hoping to find a quiet place in NYC for my one month stay and I'm happy I found it from Melinda's place. In the end the room was bit noisier than I expected, but mostly it was due to some humming from the outside, maybe neighbor's AC.. Neighbours very super quiet and apartment was far enough from major city noise, despite the inner courtyard was not completely blocked by other buildings, so some street noise can be heard, but it was hardly never a problem even without earplugs. sometimes I used earplugs early in the mornings but only because of singing birds. apartment was quite rustic and maybe not perfectly clean (except my room was very clean), but only real issue for me was Melinda's communication, that was often quite slow and sometimes not helpful enough: sometimes I got more help and crucial info from neighbours, like for example in the laundry room. also she told that finding a luggage storage in NYC is easy and cheap, but that is not true in my exp.
+
+[5] Cozy place with all services in Brooklyn Train j · Private room, Cypress Hills, Brooklyn · $276/night · 2025-10-21 · similarity 0.50
+
+We liked the place, but it was noisy because of the subway, and there were no places nearby to eat. We could also hear the neighbors upstairs very clearly — every movement of their chairs. Overall, the sound insulation was poor.
+
+[6] Charming Studio Retreat · Entire home/apt, Flatbush, Brooklyn · $101/night · 2025-12-15 · similarity 0.50
+
+The place itself was fine, it’s an older unit but had everything I needed. However, the walls are very thin and there’s a lot of foot traffic and activity in the building. If you’re looking for rest or quiet, this may not be the place. There are long-term tenants, including children above the unit, and there was frequent, excessive noise and horseplay throughout my stay. While I understand there is regular noise, that occurs with apartment living, this was excessive and constant. When I mentioned, I was also told there wasn’t much that could realistically be done about it. Lisa was receptive to feedback, though she was a little defensive when I suggested noting this for future guests. The Wi-Fi was also spotty at times. Overall, the space is functional, but guests should be aware of the noise level, building activity, and the inspection process before booking.
+
+[7] Bushwick Duplex 2 · Private room, Bedford-Stuyvesant, Brooklyn · 2024-09-23 · similarity 0.50
+
+Good in general. It's a little noisy since the room is by the street side.
+
+[8] Beautiful Lofty Apt, Heart of Williamsburg, BK · Entire home/apt, Williamsburg, Brooklyn · $336/night · 2026-07-12 · similarity 0.49
+
+Sadly, our experience mirrored another review by a family with a young child. The Host knew we were travelling with a newborn but didnot disclose that both bedrooms sit directly above a commercial garbage collection point. Garbage trucks operate every night and early morning, producing significant noise. The window AC units prevent the bedroom windows from fully sealing, allowing outside noise to flood into the bedrooms. The AC units themselves also produce constant noise of 45–55dB. Our 3 M old daughter experienced persistent sleep disruption, severe startle responses and feeding difficulties. We raised our concerns and requested a penalty-free early checkout, while even offering an extra 10 days’ rent. The Host’s “meet us halfway” offer was even worse than his own cancellation policy. the flat was not the “quiet & cool oasis” and certainly didnot have the “quiet second room” described in the listing. We have documented the conditions in photos/videos and are raising a formal dispute
+
+
+## Is it easy to get to Manhattan by subway?
+Filters: borough=Queens, room type=Private room
+info Answer mode: retrieval only. No LLM is configured, so the page lists the matching reviews instead of writing an answer.
+
+Found 8 relevant reviews. Phrases that come up in more than one: easy manhattan (2), close subway (2).
+
+No LLM is configured, so there is no written answer; these are the most relevant reviews.
+
+
+Sources: 8 reviews
+
+[1] CLEAN & SPACIOUS ROOM CLOSE TO MANHATTAN · Private room, Astoria, Queens · $61/night · 2026-05-01 · similarity 0.77
+
+Very convenient, close to subway stop. Easy to get to Manhattan.
+
+[2] Cozy & Spacious Master Suite - 15 Min to Manhattan · Private room, Astoria, Queens · $301/night · 2026-08-26 · similarity 0.68
+
+Close to subway so easy to get around and less than 20min subway tide to manhattan. Dewey and Rachel were great host, very responsive and kind. Best thing is that you can use washing machine at home and very homey and relaxed environment and I could feel at home instantly.
+
+[3] Close to Times Square + Free Breakfast & Gym · Private room, Long Island City, Queens · $352/night · 2026-09-12 · similarity 0.67
+
+Nice place to stay. The room was spacious, and it's very easy to get to Manhattan by subway.
+
+[4] "Relaxing Room w/ Fast Transit to Manhattan & LGA" · Private room, East Elmhurst, Queens · $121/night · 2026-09-07 · similarity 0.65
+
+Great place with easy subway within 15 minute walk. Would recommend arriving early. By night time in any neighborhood, it is very difficult to find parking. We ended up parking near the subway entrance but it gave us opportunity to check on the car each day. Felt very safe walking the neighborhood.
+
+[5] Superior king room · Private room, Long Island City, Queens · $299/night · 2026-09-06 · similarity 0.64
+
+We selected this spot based on it's fairly close proximity to the train station for easy access to surrounding locations - and it was indeed good for that. Much cheaper than staying in Manhattan.
+
+[6] Cozy One Bedroom in a Private House.Safe & Quite. · Private room, Woodside, Queens · 2025-04-25 · similarity 0.64
+
+Very easy place to stay. Convenient to get into the city with the subway.
+
+[7] Tranquil Haven 10 Mins. to JFK Rm #1/Ensuite · Private room, Jamaica, Queens · $157/night · 2026-07-22 · similarity 0.64
+
+great location if you wanna be close by the airport! it can be a bit of an adventure if you wanna travel to Manhattan but eventually you will get used to it.
+
+[8] Cozy Queen Bed Room with Private Bathroom · Private room, Flushing, Queens · $170/night · 2026-07-16 · similarity 0.64
+
+Great location about 10 mins walk to the closest subway and 12 mins walk to Long Island railroad. Easy check in process and the room/shared living area/bathroom was very clean and comfortable. Meihua was proactive and checked in several times with us during our stay. She even accommodated us when dealing with a late return flight. Overall great experience and recommend it for a couple staying in NYC!
