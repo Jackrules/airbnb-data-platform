@@ -26,7 +26,7 @@ reviews (.csv.gz)            calendar, location)       (PySpark)           (airb
 | `nosql/` | MongoDB load scripts for reviews and application data | Ying |
 | `rag/` | review embeddings, ChromaDB, retrieval, answers | Bowen |
 | `deploy/` | AWS deployment scripts (S3, RDS, EC2) | Bowen |
-| `app/` | Streamlit dashboard and chatbot UI | Aibar |
+| `app/` | Streamlit app: market dashboard (Aibar), review chatbot and housing pages (Bowen) | Aibar, Bowen |
 | `docs/` | diagrams and exhibits for the report | all |
 | `data/` | raw and processed data (git-ignored, see below) | |
 
@@ -226,15 +226,24 @@ python rag/ask.py "What do guests say about noise?" --borough Brooklyn
 
 ## Streamlit app
 
-`app/streamlit_app.py` is the entry point; each page is a module with a `render()` function:
-`app/review_chatbot.py` (the RAG chatbot) and `app/housing_market.py` (Zillow housing price map and
-city comparison, see `docs/housing_market.md`). Add dashboard pages to the list in `streamlit_app.py`.
+One app with three pages (top navigation): Aibar's **market dashboard** (`app/app.py`, home page,
+reads the warehouse aggregates), the **review chatbot** (`app/review_chatbot.py` + `rag/`) and the
+**housing market** page (`app/housing_market.py`, Zillow). Entry point: `app/streamlit_app.py`.
+Full local setup, data preparation and troubleshooting: `app/README.md`.
 
 ```
 pip install -r app/requirements.txt -r rag/requirements.txt
-python scripts/prepare_zillow.py --load-mysql      # Zillow CSVs in data/raw/zillow/
-streamlit run app/streamlit_app.py
+python scripts/prepare_zillow.py                   # Zillow CSVs in data/raw/zillow/
+python rag/build_index.py --since 2024-01-01 --per-listing 5 --min-words 10
+python -m streamlit run app/streamlit_app.py       # needs MySQL airbnb_dw for the dashboard page
 ```
+
+## Validation and evidence
+
+`sql/warehouse/04_validation_checks.sql` recomputes the aggregates from the fact table and checks
+keys, the price rule and the dashboard's queries (every mismatch/orphan count should be 0). Results
+of the 2026-12-04 AWS run are in `docs/evidence/`, screenshots in `docs/screenshots/`, and the audits
+in `docs/audit_warehouse_etl.md` and `docs/audit_rag_deployment.md`.
 
 ## AWS deployment
 
