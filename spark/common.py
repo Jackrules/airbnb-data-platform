@@ -5,6 +5,7 @@ Configuration comes from environment variables, or from a .env file in the repo
 root (copy .env.example to .env). No credentials are stored in the code.
 """
 import os
+import sys
 from pathlib import Path
 
 from pyspark.sql import DataFrame, SparkSession
@@ -38,6 +39,10 @@ def mysql_settings() -> dict:
 def get_spark(app_name: str) -> SparkSession:
     """Local Spark session. On EMR, spark-submit supplies the master instead."""
     load_env()
+    # Workers must run the same Python as this driver. Otherwise Spark starts whatever "python3"
+    # is on the PATH (Python 3.9 on Amazon Linux 2023), which PySpark 4 cannot run.
+    os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
+    os.environ.setdefault("PYSPARK_DRIVER_PYTHON", sys.executable)
     builder = (
         SparkSession.builder.appName(app_name)
         .config("spark.driver.memory", os.environ.get("SPARK_DRIVER_MEMORY", "4g"))

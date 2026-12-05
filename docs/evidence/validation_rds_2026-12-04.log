@@ -1,0 +1,49 @@
+
+-- V1. Row counts per table (compare with the ETL log and the source file counts)  (2.1s)
+table_name           row_count
+dim_date             6687     
+dim_location         223      
+dim_host             16148    
+dim_property         29918    
+fact_listing_day     10920077 
+fact_review          999099   
+agg_listing_summary  29918    
+agg_location_month   13364    
+agg_peer_benchmark   514      
+
+-- V2. agg_listing_summary recomputed from fact_listing_day: listings whose nights,  (44.6s)
+listing_summary_mismatches
+0                         
+
+-- V3. Price rule: the summary price is the listing's price when it is in $10-$5,000,  (0.1s)
+price_rule_mismatches  priced_listings  listings_without_price  listings_price_out_of_range
+0                      19372            10512                   34                         
+
+-- V4. agg_location_month against the fact table, month by month (expect 0 months differing)  (64.9s)
+location_month_mismatches
+0                        
+
+-- V5. agg_peer_benchmark against agg_listing_summary (expect 0 groups differing)  (0.1s)
+peer_benchmark_mismatches
+0                        
+
+-- V6. Key integrity beyond the ETL's own check: fact_review's location and host keys and  (2.8s)
+orphan_review_location  orphan_review_host  orphan_summary_property  orphan_month_location  orphan_benchmark_location
+0                       0                   0                        0                      0                        
+
+-- V7. Value ranges: availability flags, ratings, review word counts (expect 0 bad rows)  (44.5s)
+bad_availability_flags  bad_ratings  bad_word_counts  available_gt_nights
+0                       0            0                0                  
+
+-- V8. The three queries the market dashboard (app/app.py) runs: row counts  (0.1s)
+dashboard_listings_rows  dashboard_monthly_rows  dashboard_peer_rows
+29918                    13364                   514                
+
+-- V9. Dashboard headline KPIs for all boroughs and room types, computed in SQL the way  (0.1s)
+total_listings  listings_with_usable_price  calendar_availability_pct  avg_review_score
+29918           19372                       51.8                       4.73            
+
+-- V10. Claim in docs/report_warehouse_section.md: Q9's conditions without LIMIT  (0.0s)
+underpriced_listings  avg_pct_below_peer_median
+575                   38.9                     
+DONE

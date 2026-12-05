@@ -27,8 +27,9 @@ MongoDB stores are loaded from the same files and share `listing_id` with the wa
 | `sql/warehouse/` | star-schema DDL and the analytical queries | Jack |
 | `sql/operational/` | operational MySQL schema and load scripts | Ying |
 | `nosql/` | MongoDB load scripts for reviews and application data | Ying |
-| `rag/` | embeddings, ChromaDB, retrieval | Bowen |
-| `app/` | Streamlit dashboard and chatbot UI | Aibar |
+| `rag/` | review embeddings, ChromaDB, retrieval, answers | Bowen |
+| `deploy/` | AWS deployment scripts (S3, RDS, EC2) | Bowen |
+| `app/` | Streamlit app: market dashboard (Aibar), review chatbot and housing pages (Bowen) | Aibar, Bowen |
 | `docs/` | diagrams and exhibits for the report | all |
 | `data/` | raw and processed data (git-ignored, see below) | |
 
@@ -305,12 +306,53 @@ drill-downs filtered to a neighbourhood or listing. Queries Q1 to Q10 in
 | `data/processed/staging/reviews_clean` (Parquet: `review_id`, `listing_id`, `review_date`, `comments`) | RAG embeddings |
 | MySQL schema `airbnb_dw` | Streamlit dashboard |
 
+## Review chatbot (RAG)
+
+`rag/build_index.py` embeds guest reviews from `reviews_clean` into ChromaDB (all-MiniLM-L6-v2 via
+ONNX, one review per document, with neighbourhood, borough, room type, price and rating as
+metadata). By default it keeps reviews since 2022 with at least 8 words, in Latin script, up to the
+15 most recent per listing. `rag/retriever.py` searches with optional borough, neighbourhood and
+room-type filters and at most 2 reviews per listing; `rag/answer.py` has Claude write a cited
+answer from those reviews when `ANTHROPIC_API_KEY` is set, and otherwise returns the reviews with
+their most common phrases.
+
+```
+pip install -r rag/requirements.txt
+python rag/build_index.py                 # after the ETL; --limit 5000 for a quick test
+python rag/ask.py "What do guests say about noise?" --borough Brooklyn
+```
+
+## Streamlit app
+
+One app with three pages (top navigation): Aibar's **market dashboard** (`app/app.py`, home page,
+reads the warehouse aggregates), the **review chatbot** (`app/review_chatbot.py` + `rag/`) and the
+**housing market** page (`app/housing_market.py`, Zillow). Entry point: `app/streamlit_app.py`.
+Full local setup, data preparation and troubleshooting: `app/README.md`.
+
+```
+pip install -r app/requirements.txt -r rag/requirements.txt
+python scripts/prepare_zillow.py                   # Zillow CSVs in data/raw/zillow/
+python rag/build_index.py --since 2024-01-01 --per-listing 5 --min-words 10
+python -m streamlit run app/streamlit_app.py       # needs MySQL airbnb_dw for the dashboard page
+```
+
+## Validation and evidence
+
+`sql/warehouse/04_validation_checks.sql` recomputes the aggregates from the fact table and checks
+keys, the price rule and the dashboard's queries (every mismatch/orphan count should be 0). Results
+of the 2026-12-04 AWS run are in `docs/evidence/`, screenshots in `docs/screenshots/`, and the audits
+in `docs/audit_warehouse_etl.md` and `docs/audit_rag_deployment.md`.
+
 ## AWS deployment
 
-TODO (Bowen): RDS endpoint setup, where the app runs, how to start Streamlit, environment variables.
-The ETL loads RDS the same way as local MySQL: point `MYSQL_HOST` in `.env` at the RDS endpoint.
+The app runs on EC2 with the warehouse on RDS MySQL; see `deploy/README.md`. In short, from AWS
+CloudShell: `bash deploy/create_stack.sh` creates a private S3 bucket, an RDS MySQL instance
+(password generated and held by Secrets Manager), and an EC2 server that downloads the data, runs
+the ETL into RDS, loads Zillow, builds the review index and serves Streamlit on port 8501.
+`bash deploy/status.sh` shows progress and the URL; `bash deploy/teardown.sh` removes everything.
 
 ## Credentials
 
 No passwords, API keys or endpoints with credentials are stored in this repository. All settings
-come from `.env` (git-ignored) or environment variables; `.env.example` lists the names.
+come from `.env` (git-ignored) or environment variables; `.env.example` lists the names. On AWS the
+database password and the Claude API key come from Secrets Manager at start-up (`deploy/with_db_secret.sh`).

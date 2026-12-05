@@ -1,0 +1,32 @@
+[1/4] EXTRACT: reading raw files
+[2/4] TRANSFORM: cleaning into staging
+      listings_clean       29,918
+      calendar_clean   10,920,077
+      reviews_clean       999,099
+[3/4] TRANSFORM: building dimensions and facts
+      dim_date                   6,687
+      dim_location                 223
+      dim_host                  16,148
+      dim_property              29,918
+      fact_listing_day      10,920,077
+      fact_review              999,099
+      agg_listing_summary       29,918
+      agg_location_month        13,364
+      agg_peer_benchmark           514
+      calendar rows dropped (listing not in listings file): 0
+      reviews dropped (listing not in listings file):       0
+      fact rows with a nightly price: 7,083,197 (64.9%)
+[4/4] LOAD: MySQL <user>@<rds-endpoint>:3306/airbnb_dw
+      created schema airbnb_dw from sql/warehouse/01_create_star_schema.sql
+      dim_date                   6,687 rows  ok  (2s)
+      dim_location                 223 rows  ok  (0s)
+      dim_host                  16,148 rows  ok  (1s)
+      dim_property              29,918 rows  ok  (3s)
+      fact_listing_day      10,920,077 rows  ok  (317s)
+      fact_review              999,099 rows  ok  (31s)
+      agg_listing_summary       29,918 rows  ok  (1s)
+      agg_location_month        13,364 rows  ok  (1s)
+      agg_peer_benchmark           514 rows  ok  (0s)
+      fact rows without a matching dimension row: 0
+
+Done in 633s.
